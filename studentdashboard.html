@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Achievers Academy | Student Dashboard</title>
+<style>
+:root {
+  --blue:#4169f5;
+  --blue-dark:#284bd0;
+  --lavender:#edf1ff;
+  --background:#f4f6ff;
+  --white:#fff;
+  --text:#192542;
+  --muted:#7885a3;
+  --border:#e7ebf6;
+  --green:#20ae83;
+  --orange:#f3a344;
+  --red:#e66a78;
+  --shadow:0 8px 30px rgba(38,65,130,.06);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  background:var(--background);color:var(--text);
+}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.app{min-height:100vh}
+.sidebar{
+  position:fixed;left:0;top:0;bottom:0;width:255px;
+  background:white;border-right:1px solid var(--border);
+  padding:26px 17px;z-index:10;display:flex;flex-direction:column;
+  overflow-y:auto;
+}
+.brand{display:flex;align-items:center;gap:11px;padding:0 9px 30px}
+.logo{
+  width:42px;height:42px;border-radius:14px;background:var(--blue);
+  display:grid;place-items:center;color:white;font-size:22px;font-weight:900;
+  box-shadow:0 7px 16px #4169f544;
+}
+.brand strong{font-size:15px;letter-spacing:-.5px}
+.brand small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.nav-label{font-size:10px;font-weight:800;color:#a0a9bd;letter-spacing:1.2px;padding:13px 12px 9px}
+.nav-item{
+  display:flex;align-items:center;gap:13px;padding:12px 13px;
+  border-radius:11px;margin:3px 0;color:#687590;font-size:13px;
+  font-weight:650;border:0;background:transparent;width:100%;text-align:left;
+  transition:.2s;
+}
+.nav-item:hover{background:#f3f5ff;color:var(--blue)}
+.nav-item.active{background:#edf1ff;color:var(--blue);font-weight:800}
+.nav-icon{width:20px;text-align:center;font-size:17px}
+.sidebar-bottom{margin-top:auto}
+.help-card{background:linear-gradient(140deg,#4169f5,#7892ff);color:white;padding:17px;border-radius:15px;margin:12px 3px}
+.help-card strong{font-size:13px}
+.help-card p{font-size:11px;line-height:1.5;opacity:.9}
+.help-card button{background:white;color:var(--blue);border:0;border-radius:8px;padding:9px 12px;font-size:11px;font-weight:800}
+.main{margin-left:255px;min-height:100vh}
+.topbar{
+  height:76px;background:#fff;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 35px;position:sticky;top:0;z-index:5;
+}
+.mobile-menu{display:none;border:0;background:white;font-size:22px}
+.search{background:#f6f7fc;border:1px solid var(--border);border-radius:10px;padding:11px 14px;width:260px;outline:none;font-size:12px}
+.top-right{display:flex;align-items:center;gap:19px}
+.notification{position:relative;border:0;background:white;font-size:19px}
+.dot{position:absolute;width:7px;height:7px;border-radius:50%;background:#f16d7d;right:1px;top:1px}
+.profile{display:flex;align-items:center;gap:10px;cursor:pointer}
+.avatar{width:38px;height:38px;background:#e3eaff;color:var(--blue);border-radius:50%;display:grid;place-items:center;font-weight:900}
+.profile strong{font-size:12px;display:block}
+.profile small{font-size:10px;color:var(--muted)}
+.content{padding:30px 35px 55px;max-width:1550px;margin:auto}
+.page{display:none;animation:fade .25s ease}
+.page.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.welcome{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
+.welcome h1{font-size:25px;letter-spacing:-1px;margin:0 0 7px}
+.welcome p{font-size:12px;color:var(--muted);margin:0}
+.date-pill{background:white;border:1px solid var(--border);border-radius:10px;padding:11px 15px;font-size:11px;color:var(--muted)}
+.hero{
+  background:linear-gradient(110deg,#4169f5,#708bff);
+  border-radius:19px;padding:27px 30px;color:white;
+  display:flex;align-items:center;justify-content:space-between;
+  min-height:165px;position:relative;overflow:hidden;margin-bottom:23px;
+}
+.hero:after{content:"";position:absolute;width:240px;height:240px;border:35px solid #ffffff17;border-radius:50%;right:60px;top:-115px}
+.hero h2{font-size:22px;margin:0 0 9px}
+.hero p{font-size:12px;opacity:.9;line-height:1.7;max-width:460px}
+.hero button{border:0;background:white;color:var(--blue);border-radius:9px;padding:11px 17px;font-size:11px;font-weight:800}
+.hero-art{font-size:65px;z-index:1;margin-right:40px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:24px}
+.stat,.panel,.course-card,.task-card{
+  background:white;border:1px solid var(--border);border-radius:15px;
+  box-shadow:var(--shadow);
+}
+.stat{padding:18px}
+.stat-top{display:flex;justify-content:space-between;align-items:center}
+.stat-icon{width:37px;height:37px;border-radius:11px;background:#edf1ff;display:grid;place-items:center;font-size:18px}
+.stat small{color:var(--muted);font-size:11px}
+.stat h2{font-size:25px;margin:13px 0 4px}
+.stat .change{font-size:10px;color:var(--green)}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:27px 0 14px}
+.section-head h2{font-size:16px;margin:0}
+.section-head button{border:0;background:transparent;color:var(--blue);font-size:11px;font-weight:800}
+.dashboard-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:17px}
+.panel{padding:20px}
+.panel h3{font-size:14px;margin:0 0 17px}
+.course{display:flex;align-items:center;gap:13px;padding:13px 0;border-bottom:1px solid #f0f2f8}
+.course:last-child{border:0}
+.course-icon{width:43px;height:43px;border-radius:12px;background:#edf1ff;display:grid;place-items:center;font-size:20px}
+.course-info{flex:1;min-width:0}
+.course-info strong{font-size:12px;display:block}
+.course-info small{font-size:10px;color:var(--muted)}
+.progress{height:6px;background:#edf0f7;border-radius:20px;overflow:hidden;margin-top:8px}
+.progress span{display:block;height:100%;background:var(--blue);border-radius:20px}
+.percent{font-size:11px;font-weight:800;color:var(--blue)}
+.event{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid #f0f2f8}
+.event:last-child{border:0}
+.event-date{width:43px;height:45px;border-radius:10px;background:#edf1ff;color:var(--blue);display:grid;place-items:center;font-size:10px;font-weight:800}
+.event-date b{font-size:17px}
+.event strong{font-size:11px;display:block;margin:3px 0 5px}
+.event small{font-size:10px;color:var(--muted)}
+.quick-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.quick{background:white;border:1px solid var(--border);border-radius:14px;padding:18px;text-align:left;cursor:pointer;transition:.2s}
+.quick:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.quick span{font-size:25px}
+.quick strong{display:block;font-size:12px;margin-top:12px}
+.quick small{font-size:10px;color:var(--muted)}
+.page-heading{margin-bottom:24px}
+.page-heading h1{font-size:24px;margin:0 0 8px}
+.page-heading p{font-size:12px;color:var(--muted);margin:0}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.course-card{padding:19px}
+.card-icon{width:46px;height:46px;background:#edf1ff;border-radius:13px;display:grid;place-items:center;font-size:23px}
+.course-card h3{font-size:14px;margin:15px 0 7px}
+.course-card p{font-size:11px;line-height:1.6;color:var(--muted)}
+.course-card button,.primary{
+  border:0;background:var(--blue);color:white;border-radius:9px;padding:11px 16px;font-size:12px;font-weight:800;transition:.2s
+}
+.primary:hover{background:var(--blue-dark)}
+.secondary{border:1px solid var(--border);background:white;color:var(--text);border-radius:9px;padding:11px 16px;font-size:12px;font-weight:800}
+.tag{display:inline-block;border-radius:20px;padding:5px 9px;font-size:9px;font-weight:800;background:#eaf8f3;color:#17966d}
+.tag.pending{background:#fff3e2;color:#c18125}
+.table-wrap{overflow-x:auto;background:white;border:1px solid var(--border);border-radius:14px}
+table{border-collapse:collapse;width:100%;min-width:550px}
+th,td{text-align:left;padding:15px 17px;border-bottom:1px solid var(--border);font-size:11px}
+th{background:#f8f9fd;color:var(--muted);font-size:10px}
+td{color:#4c5974}
+.empty{padding:35px;text-align:center;color:var(--muted);font-size:12px}
+
+/* Profile Form Styling */
+.profile-box{display:flex;gap:22px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:25px;border-bottom:1px solid var(--border)}
+.profile-box-left{display:flex;gap:20px;align-items:center}
+.big-avatar{width:75px;height:75px;border-radius:22px;background:#e8edff;color:var(--blue);display:grid;place-items:center;font-size:30px;font-weight:900;flex-shrink:0}
+.profile-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.chip{background:#edf1ff;color:var(--blue);border:1px solid #d5e1ff;padding:4px 10px;border-radius:99px;font-size:11px;font-weight:700}
+.profile-form-body{padding:10px 25px 30px}
+.form-section-title{
+  font-size:12px;font-weight:800;color:var(--blue);text-transform:uppercase;
+  letter-spacing:.9px;margin:26px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--border);
+}
+.form-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.field-group{display:flex;flex-direction:column}
+.notice{padding:15px;background:#edf1ff;border-radius:11px;font-size:11px;color:#4960a4;line-height:1.6;margin-bottom:15px}
+input.field,select.field,textarea.field{
+  width:100%;padding:11px 12px;border:1px solid var(--border);border-radius:9px;
+  outline:none;margin:6px 0 12px;background:#fcfdff;color:var(--text);font-size:12px;
+}
+input.field:focus,select.field:focus,textarea.field:focus{
+  border-color:var(--blue);background:white;box-shadow:0 0 0 3px #4169f518;
+}
+label{font-size:11px;font-weight:700;color:#3c4866}
+.toast{position:fixed;bottom:25px;right:25px;background:#192542;color:white;padding:14px 19px;border-radius:10px;font-size:12px;z-index:30;display:none;box-shadow:var(--shadow)}
+footer{text-align:center;padding:35px 10px;color:var(--muted);font-size:10px}
+@media(max-width:1050px){.stats{grid-template-columns:repeat(2,1fr)}.cards{grid-template-columns:repeat(2,1fr)}.form-grid-3{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){
+ .sidebar{transform:translateX(-100%);transition:.25s;box-shadow:var(--shadow)}
+ .sidebar.open{transform:translateX(0)}
+ .main{margin-left:0}
+ .topbar{padding:0 16px;height:65px}
+ .mobile-menu{display:block}
+ .search{width:150px}
+ .profile .details{display:none}
+ .content{padding:23px 16px}
+ .welcome{align-items:flex-start;gap:10px}
+ .welcome h1{font-size:21px}
+ .date-pill{font-size:9px;padding:9px}
+ .hero{padding:23px 20px}
+ .hero-art{display:none}
+ .dashboard-grid{grid-template-columns:1fr}
+ .quick-grid{grid-template-columns:repeat(2,1fr)}
+ .cards{grid-template-columns:1fr}
+ .stats{gap:10px}
+ .stat{padding:14px}
+ .stat h2{font-size:21px}
+ .form-grid-2,.form-grid-3{grid-template-columns:1fr}
+ .profile-box{padding:18px}
+ .profile-form-body{padding:10px 18px 24px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar" id="sidebar">
+  <div class="brand">
+    <div class="logo">A</div>
+    <div><strong>ACHIEVERS ACADEMY</strong><small>STUDENT LEARNING PORTAL</small></div>
+  </div>
+  <div class="nav-label">MAIN MENU</div>
+  <button class="nav-item active" data-page="dashboard"><span class="nav-icon">⌂</span> Dashboard</button>
+  <button class="nav-item" data-page="guides"><span class="nav-icon">📚</span> Study Guide Library</button>
+  <button class="nav-item" data-page="classes"><span class="nav-icon">🎓</span> My Classes</button>
+  <button class="nav-item" data-page="timetable"><span class="nav-icon">▦</span> Class Timetable</button>
+  <div class="nav-label">ACADEMIC</div>
+  <button class="nav-item" data-page="assignments"><span class="nav-icon">📝</span> Assignments & Tests</button>
+  <button class="nav-item" data-page="progress"><span class="nav-icon">📈</span> My Progress</button>
+  <div class="nav-label">SUPPORT & ACCOUNT</div>
+  <button class="nav-item" data-page="mentorship"><span class="nav-icon">🤝</span> Mentorship</button>
+  <button class="nav-item" data-page="payments"><span class="nav-icon">💳</span> Payments</button>
+  <button class="nav-item" data-page="profile"><span class="nav-icon">👤</span> My Profile</button>
+  <div class="sidebar-bottom">
+    <div class="help-card"><strong>Need some help?</strong><p>Our academy support team is here to assist you with your learning journey.</p><button onclick="notify('Please contact the academy support team.')">Get support</button></div>
+    <button class="nav-item" onclick="logout()"><span class="nav-icon">↪</span> Sign out</button>
+  </div>
+</aside>
+
+<main class="main">
+<header class="topbar">
+  <div style="display:flex;align-items:center;gap:13px">
+    <button class="mobile-menu" onclick="toggleSidebar()">☰</button>
+    <input class="search" id="globalSearch" placeholder="⌕  Search dashboard..." onkeydown="if(event.key==='Enter')searchDashboard()">
+  </div>
+  <div class="top-right">
+    <button class="notification" onclick="notify('You are all caught up!')">♧<span class="dot"></span></button>
+    <div class="profile" onclick="showPage('profile')" title="Open My Profile">
+      <div class="avatar" id="topAvatar">S</div>
+      <div class="details"><strong id="topName">Student Name</strong><small id="topGrade">Grade 12 Student</small></div>
+    </div>
+  </div>
+</header>
+
+<div class="content">
+
+<section class="page active" id="page-dashboard">
+ <div class="welcome">
+  <div><h1>Welcome back, <span id="welcomeName">Student</span>! 👋</h1><p>Ready to make today a successful learning day?</p></div>
+  <div class="date-pill" id="todayDate">Today</div>
+ </div>
+ <div class="hero">
+  <div><h2>Your future starts with what you learn today.</h2><p>Stay consistent, complete your learning activities and keep moving towards your academic goals. Every lesson brings you one step closer.</p><button onclick="showPage('guides')">Explore study guides →</button></div>
+  <div class="hero-art">🎓</div>
+ </div>
+ <div class="stats">
+  <div class="stat"><div class="stat-top"><small>Enrolled subjects</small><span class="stat-icon">📚</span></div><h2 id="statSubjects">0</h2><span class="change">Your learning subjects</span></div>
+  <div class="stat"><div class="stat-top"><small>Completed lessons</small><span class="stat-icon">✅</span></div><h2>12</h2><span class="change">Keep up the good work</span></div>
+  <div class="stat"><div class="stat-top"><small>Assignments</small><span class="stat-icon">📝</span></div><h2>3</h2><span class="change">Sample outstanding tasks</span></div>
+  <div class="stat"><div class="stat-top"><small>Learning progress</small><span class="stat-icon">📈</span></div><h2>68%</h2><span class="change">Sample progress indicator</span></div>
+ </div>
+ <div class="section-head"><h2>Quick access</h2></div>
+ <div class="quick-grid">
+  <button class="quick" onclick="showPage('guides')"><span>📖</span><strong>Study guides</strong><small>Find learning resources</small></button>
+  <button class="quick" onclick="showPage('classes')"><span>🎓</span><strong>My classes</strong><small>Explore your subjects</small></button>
+  <button class="quick" onclick="showPage('assignments')"><span>📝</span><strong>Assignments</strong><small>Check your tasks</small></button>
+  <button class="quick" onclick="showPage('profile')"><span>👤</span><strong>My profile</strong><small>Update student details</small></button>
+ </div>
+ <div class="dashboard-grid">
+  <div>
+   <div class="section-head"><h2>My learning progress</h2><button onclick="showPage('progress')">View details →</button></div>
+   <div class="panel" id="dashboardCourses">
+    <div class="course"><div class="course-icon">➗</div><div class="course-info"><strong>Mathematics</strong><small>Grade 12 · Sample subject</small><div class="progress"><span style="width:75%"></span></div></div><span class="percent">75%</span></div>
+    <div class="course"><div class="course-icon">🧪</div><div class="course-info"><strong>Physical Sciences</strong><small>Grade 12 · Sample subject</small><div class="progress"><span style="width:60%"></span></div></div><span class="percent">60%</span></div>
+    <div class="course"><div class="course-icon">📚</div><div class="course-info"><strong>English</strong><small>Grade 12 · Sample subject</small><div class="progress"><span style="width:85%"></span></div></div><span class="percent">85%</span></div>
+   </div>
+  </div>
+  <div>
+   <div class="section-head"><h2>Upcoming activities</h2><button onclick="showPage('timetable')">Full timetable →</button></div>
+   <div class="panel">
+    <div class="event"><div class="event-date"><b>18</b> DEC</div><div><strong>Mathematics revision</strong><small>Online class · 16:00</small></div></div>
+    <div class="event"><div class="event-date"><b>19</b> DEC</div><div><strong>Science practice</strong><small>Study session · 14:00</small></div></div>
+    <div class="event"><div class="event-date"><b>21</b> DEC</div><div><strong>English assignment</strong><small>Submission deadline</small></div></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="page" id="page-guides">
+ <div class="page-heading"><h1>Study Guide Library 📚</h1><p>Your learning resources, notes and revision materials.</p></div>
+ <div class="notice">Access your study materials by grade and subject. This dashboard is ready to be connected to the academy's shared Study Guide Library.</div>
+ <div class="cards">
+  <article class="course-card"><div class="card-icon">📘</div><h3>Mathematics</h3><p>Revision notes, examples, formulas and practice exercises.</p><button onclick="notify('Connect the Study Guide Library to open resources.')">Open resources →</button></article>
+  <article class="course-card"><div class="card-icon">🧪</div><h3>Physical Sciences</h3><p>Physics, chemistry, explanations and revision notes.</p><button onclick="notify('Connect the Study Guide Library to open resources.')">Open resources →</button></article>
+  <article class="course-card"><div class="card-icon">📚</div><h3>English</h3><p>Language, comprehension, literature and writing.</p><button onclick="notify('Connect the Study Guide Library to open resources.')">Open resources →</button></article>
+  <article class="course-card"><div class="card-icon">🌍</div><h3>Geography</h3><p>Maps, climate, geographical concepts and revision.</p><button onclick="notify('Connect the Study Guide Library to open resources.')">Open resources →</button></article>
+  <article class="course-card"><div class="card-icon">🧬</div><h3>Life Sciences</h3><p>Biology topics, diagrams and examination preparation.</p><button onclick="notify('Connect the Study Guide Library to open resources.')">Open resources →</button></article>
+  <article class="course-card"><div class="card-icon">📊</div><h3>Accounting</h3><p>Financial statements, concepts and practical exercises.</p><button onclick="notify('Connect the Study Guide Library to open resources.')">Open resources →</button></article>
+ </div>
+</section>
+
+<section class="page" id="page-classes">
+ <div class="page-heading"><h1>My Classes 🎓</h1><p>View the subjects and online learning programmes you are taking.</p></div>
+ <div class="notice">Your enrolled classes will appear here once your student account is connected to the academy database.</div>
+ <div class="cards">
+  <article class="course-card"><div class="card-icon">➗</div><span class="tag">Sample class</span><h3>Mathematics</h3><p>Online lessons, revision activities and additional practice.</p><button onclick="notify('Class access will be enabled when connected.')">View class</button></article>
+  <article class="course-card"><div class="card-icon">🧪</div><span class="tag">Sample class</span><h3>Physical Sciences</h3><p>Build your understanding through structured lessons.</p><button onclick="notify('Class access will be enabled when connected.')">View class</button></article>
+  <article class="course-card"><div class="card-icon">📚</div><span class="tag">Sample class</span><h3>English</h3><p>Develop your language, reading and writing skills.</p><button onclick="notify('Class access will be enabled when connected.')">View class</button></article>
+ </div>
+</section>
+
+<section class="page" id="page-timetable">
+ <div class="page-heading"><h1>Class Timetable 🗓️</h1><p>Keep track of your upcoming online classes and study sessions.</p></div>
+ <div class="notice">The following is an example timetable. Official class times will be supplied by the academy.</div>
+ <div class="table-wrap"><table><thead><tr><th>DAY</th><th>SUBJECT</th><th>TIME</th><th>ACTIVITY</th><th>STATUS</th></tr></thead><tbody>
+ <tr><td>Monday</td><td>Mathematics</td><td>16:00</td><td>Online lesson</td><td><span class="tag">Scheduled</span></td></tr>
+ <tr><td>Tuesday</td><td>Physical Sciences</td><td>15:00</td><td>Online lesson</td><td><span class="tag">Scheduled</span></td></tr>
+ <tr><td>Wednesday</td><td>English</td><td>16:00</td><td>Group revision</td><td><span class="tag">Scheduled</span></td></tr>
+ <tr><td>Thursday</td><td>Mathematics</td><td>16:00</td><td>Practice session</td><td><span class="tag pending">Upcoming</span></td></tr>
+ </tbody></table></div>
+</section>
+
+<section class="page" id="page-assignments">
+ <div class="page-heading"><h1>Assignments & Tests 📝</h1><p>Organise your academic tasks and keep track of deadlines.</p></div>
+ <div class="notice">These are demonstration assignments. Your real assignments will be loaded by the academy.</div>
+ <div class="table-wrap"><table><thead><tr><th>ASSIGNMENT</th><th>SUBJECT</th><th>DUE DATE</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody>
+ <tr><td>Algebra exercises</td><td>Mathematics</td><td>21 December</td><td><span class="tag pending">Pending</span></td><td><button class="secondary" onclick="notify('Assignment submission will be enabled later.')">Open</button></td></tr>
+ <tr><td>Physics revision</td><td>Sciences</td><td>23 December</td><td><span class="tag pending">Pending</span></td><td><button class="secondary" onclick="notify('Assignment submission will be enabled later.')">Open</button></td></tr>
+ <tr><td>Essay writing</td><td>English</td><td>27 December</td><td><span class="tag">Completed</span></td><td><button class="secondary" onclick="notify('Your assignment details will appear here.')">View</button></td></tr>
+ </tbody></table></div>
+</section>
+
+<section class="page" id="page-progress">
+ <div class="page-heading"><h1>My Academic Progress 📈</h1><p>Understand your learning journey and identify areas to improve.</p></div>
+ <div class="stats">
+  <div class="stat"><small>Overall progress</small><h2>68%</h2><span class="change">Demonstration figure</span></div>
+  <div class="stat"><small>Lessons completed</small><h2>12</h2><span class="change">Demonstration figure</span></div>
+  <div class="stat"><small>Study hours</small><h2>24</h2><span class="change">Demonstration figure</span></div>
+  <div class="stat"><small>Subjects</small><h2>3</h2><span class="change">Demonstration figure</span></div>
+ </div>
+ <div class="panel"><h3>Subject progress</h3>
+  <div class="course"><div class="course-icon">➗</div><div class="course-info"><strong>Mathematics</strong><div class="progress"><span style="width:75%"></span></div></div><span class="percent">75%</span></div>
+  <div class="course"><div class="course-icon">🧪</div><div class="course-info"><strong>Physical Sciences</strong><div class="progress"><span style="width:60%"></span></div></div><span class="percent">60%</span></div>
+  <div class="course"><div class="course-icon">📚</div><div class="course-info"><strong>English</strong><div class="progress"><span style="width:85%"></span></div></div><span class="percent">85%</span></div>
+ </div>
+</section>
+
+<section class="page" id="page-mentorship">
+ <div class="page-heading"><h1>One-on-One Mentorship 🤝</h1><p>Get additional guidance and individual academic support.</p></div>
+ <div class="hero"><div><h2>Personal guidance. Greater confidence.</h2><p>Apply for individual mentorship to receive focused support with your studies, goals and academic challenges.</p><button onclick="notify('Mentorship application will be connected to the application system.')">Apply for mentorship</button></div><div class="hero-art">🌟</div></div>
+ <div class="panel"><h3>My mentorship applications</h3><div class="empty">You have no mentorship applications displayed yet.</div></div>
+</section>
+
+<section class="page" id="page-payments">
+ <div class="page-heading"><h1>My Payments 💳</h1><p>View your class fees and payment information.</p></div>
+ <div class="notice">Your actual account balance and payment history will appear once the payment system is connected.</div>
+ <div class="stats"><div class="stat"><small>Current balance</small><h2>R0.00</h2><span class="change">Sample only</span></div><div class="stat"><small>Payment status</small><h2 style="font-size:17px">Not connected</h2><span class="change">Awaiting account data</span></div></div>
+ <div class="panel"><h3>Payment history</h3><div class="empty">No payment records available.</div></div>
+</section>
+
+<section class="page" id="page-profile">
+ <div class="page-heading"><h1>My Student Profile 👤</h1><p>Complete all your personal, location, school, and guardian details so we can support your learning journey.</p></div>
+ <div class="panel">
+  <div class="profile-box">
+   <div class="profile-box-left">
+    <div class="big-avatar" id="bigAvatar">S</div>
+    <div>
+     <h2 id="profileName" style="font-size:18px;margin:0 0 4px">Student Name</h2>
+     <p id="profileSubtitle" style="font-size:11px;color:var(--muted);margin:0">Achievers Academy student</p>
+     <div class="profile-chips" id="profileChips"></div>
+    </div>
+   </div>
+   <span class="tag pending" id="profileCompletionTag">Profile Incomplete</span>
+  </div>
+
+  <form class="profile-form-body" id="profileForm" onsubmit="event.preventDefault();saveProfile()">
+   <div class="notice" style="margin-top:18px">Please fill in every detail below—even small details help us verify your student record, match your grade syllabus, and connect you to your local study support.</div>
+
+   <!-- 1. PERSONAL & IDENTITY DETAILS -->
+   <div class="form-section-title">1. Personal & Identity Details</div>
+   <div class="form-grid-2">
+    <div class="field-group">
+     <label for="studentName">Full Legal Name (First & Surname) *</label>
+     <input class="field" id="studentName" required placeholder="e.g. Thabo Mokoena">
+    </div>
+    <div class="field-group">
+     <label for="studentPreferredName">Preferred / Nickname</label>
+     <input class="field" id="studentPreferredName" placeholder="e.g. Thabo">
+    </div>
+   </div>
+
+   <div class="form-grid-3">
+    <div class="field-group">
+     <label for="studentIdNumber">SA ID Number / Passport Number *</label>
+     <input class="field" id="studentIdNumber" required maxlength="20" placeholder="e.g. 0805145123084">
+    </div>
+    <div class="field-group">
+     <label for="studentDob">Date of Birth *</label>
+     <input class="field" id="studentDob" type="date" required>
+    </div>
+    <div class="field-group">
+     <label for="studentGender">Gender *</label>
+     <select class="field" id="studentGender" required>
+      <option value="">Select gender</option>
+      <option value="Female">Female</option>
+      <option value="Male">Male</option>
+      <option value="Non-binary">Non-binary</option>
+      <option value="Prefer not to say">Prefer not to say</option>
+     </select>
+    </div>
+   </div>
+
+   <div class="form-grid-2">
+    <div class="field-group">
+     <label for="studentNationality">Nationality / Citizenship *</label>
+     <input class="field" id="studentNationality" required value="South African" placeholder="e.g. South African">
+    </div>
+    <div class="field-group">
+     <label for="studentLanguage">Home / Preferred Language *</label>
+     <select class="field" id="studentLanguage" required>
+      <option value="">Select home language</option>
+      <option value="English">English</option>
+      <option value="isiZulu">isiZulu</option>
+      <option value="isiXhosa">isiXhosa</option>
+      <option value="Afrikaans">Afrikaans</option>
+      <option value="Sepedi">Sepedi</option>
+      <option value="Setswana">Setswana</option>
+      <option value="Sesotho">Sesotho</option>
+      <option value="Xitsonga">Xitsonga</option>
+      <option value="siSwati">siSwati</option>
+      <option value="Tshivenda">Tshivenda</option>
+      <option value="isiNdebele">isiNdebele</option>
+      <option value="Other">Other</option>
+     </select>
+    </div>
+   </div>
+
+   <!-- 2. CONTACT DETAILS -->
+   <div class="form-section-title">2. Student Contact Details</div>
+   <div class="form-grid-3">
+    <div class="field-group">
+     <label for="studentEmail">Email Address *</label>
+     <input class="field" id="studentEmail" type="email" required placeholder="you@example.com">
+    </div>
+    <div class="field-group">
+     <label for="studentPhone">Primary Cellphone Number *</label>
+     <input class="field" id="studentPhone" type="tel" required placeholder="e.g. 072 123 4567">
+    </div>
+    <div class="field-group">
+     <label for="studentWhatsapp">WhatsApp Number (if different)</label>
+     <input class="field" id="studentWhatsapp" type="tel" placeholder="e.g. 072 123 4567">
+    </div>
+   </div>
+
+   <!-- 3. WHERE YOU ARE FROM -->
+   <div class="form-section-title">3. Location & Where You Are From</div>
+   <div class="form-grid-3">
+    <div class="field-group">
+     <label for="studentProvince">Province *</label>
+     <select class="field" id="studentProvince" required>
+      <option value="">Select province</option>
+      <option value="Gauteng">Gauteng</option>
+      <option value="Western Cape">Western Cape</option>
+      <option value="KwaZulu-Natal">KwaZulu-Natal</option>
+      <option value="Eastern Cape">Eastern Cape</option>
+      <option value="Limpopo">Limpopo</option>
+      <option value="Mpumalanga">Mpumalanga</option>
+      <option value="North West">North West</option>
+      <option value="Free State">Free State</option>
+      <option value="Northern Cape">Northern Cape</option>
+     </select>
+    </div>
+    <div class="field-group">
+     <label for="studentCity">City / Town / Municipality *</label>
+     <input class="field" id="studentCity" required placeholder="e.g. Pretoria / Johannesburg / Cape Town">
+    </div>
+    <div class="field-group">
+     <label for="studentSubCity">Sub-city / Suburb / Township / Village *</label>
+     <input class="field" id="studentSubCity" required placeholder="e.g. Soshanguve / Sandton / Khayelitsha">
+    </div>
+   </div>
+
+   <div class="form-grid-2">
+    <div class="field-group">
+     <label for="studentStreet">Street Address / Stand / Section / Ext *</label>
+     <input class="field" id="studentStreet" required placeholder="e.g. 42 Jacob Mare Street, Ext 4">
+    </div>
+    <div class="field-group">
+     <label for="studentPostalCode">Postal Code *</label>
+     <input class="field" id="studentPostalCode" required maxlength="10" placeholder="e.g. 0002">
+    </div>
+   </div>
+
+   <!-- 4. SCHOOL & ACADEMIC DETAILS -->
+   <div class="form-section-title">4. School & Academic Information</div>
+   <div class="form-grid-2">
+    <div class="field-group">
+     <label for="studentSchool">Current School Name *</label>
+     <input class="field" id="studentSchool" required placeholder="e.g. Pretoria High School">
+    </div>
+    <div class="field-group">
+     <label for="studentSchoolEmis">School EMIS Number / Campus (Optional)</label>
+     <input class="field" id="studentSchoolEmis" placeholder="e.g. 700123456 or Main Campus">
+    </div>
+   </div>
+
+   <div class="form-grid-2">
+    <div class="field-group">
+     <label for="studentGrade">Current Grade / Level *</label>
+     <select class="field" id="studentGrade" required>
+      <option value="Grade R">Grade R</option>
+      <option value="Grade 1">Grade 1</option>
+      <option value="Grade 2">Grade 2</option>
+      <option value="Grade 3">Grade 3</option>
+      <option value="Grade 4">Grade 4</option>
+      <option value="Grade 5">Grade 5</option>
+      <option value="Grade 6">Grade 6</option>
+      <option value="Grade 7">Grade 7</option>
+      <option value="Grade 8">Grade 8</option>
+      <option value="Grade 9">Grade 9</option>
+      <option value="Grade 10">Grade 10</option>
+      <option value="Grade 11">Grade 11</option>
+      <option value="Grade 12" selected>Grade 12</option>
+      <option value="Matric Rewrite / Bridging">Matric Rewrite / Bridging</option>
+     </select>
+    </div>
+    <div class="field-group">
+     <label for="studentStream">Academic Stream / Focus *</label>
+     <select class="field" id="studentStream" required>
+      <option value="">Select stream</option>
+      <option value="General (Grades R–9)">General (Grades R–9)</option>
+      <option value="Sciences (Maths & Physical Sciences)">Sciences (Maths & Physical Sciences)</option>
+      <option value="Commerce (Accounting, Business, Economics)">Commerce (Accounting, Business, Economics)</option>
+      <option value="Humanities / Arts">Humanities / Arts</option>
+      <option value="Technical / IT / Engineering">Technical / IT / Engineering</option>
+     </select>
+    </div>
+   </div>
+
+   <div class="form-grid-2">
+    <div class="field-group">
+     <label for="studentSubjects">Key Subjects You Need Help With *</label>
+     <input class="field" id="studentSubjects" required placeholder="e.g. Mathematics, Physical Sciences, English">
+    </div>
+    <div class="field-group">
+     <label for="studentCareerGoal">Dream Career / Tertiary Goal</label>
+     <input class="field" id="studentCareerGoal" placeholder="e.g. Software Engineering at UP">
+    </div>
+   </div>
+
+   <!-- 5. PARENT / GUARDIAN & EXTRA DETAILS -->
+   <div class="form-section-title">5. Parent / Guardian & Helpful Details</div>
+   <div class="form-grid-3">
+    <div class="field-group">
+     <label for="studentGuardianName">Parent / Guardian Full Name *</label>
+     <input class="field" id="studentGuardianName" required placeholder="e.g. Lerato Mokoena">
+    </div>
+    <div class="field-group">
+     <label for="studentGuardianRelation">Relationship *</label>
+     <select class="field" id="studentGuardianRelation" required>
+      <option value="">Select relationship</option>
+      <option value="Mother">Mother</option>
+      <option value="Father">Father</option>
+      <option value="Legal Guardian">Legal Guardian</option>
+      <option value="Sibling / Relative">Sibling / Relative</option>
+      <option value="Self (18+)">Self (18+)</option>
+     </select>
+    </div>
+    <div class="field-group">
+     <label for="studentGuardianPhone">Parent / Guardian Phone *</label>
+     <input class="field" id="studentGuardianPhone" type="tel" required placeholder="e.g. 082 987 6543">
+    </div>
+   </div>
+
+   <div class="field-group">
+    <label for="studentNotes">Additional Details (Accessibility needs, transport, study schedule, or notes)</label>
+    <textarea class="field" id="studentNotes" rows="3" placeholder="Share any small details that help us support you better (e.g. afternoon study times, data-saving preference, medical/accessibility notes, etc.)"></textarea>
+   </div>
+
+   <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
+    <button class="primary" type="submit">Save Complete Profile ✓</button>
+   </div>
+  </form>
+ </div>
+</section>
+
+<footer>© 2026 Achievers Academy · Empowering learners to achieve more.</footer>
+</div>
+</main>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const pages=['dashboard','guides','classes','timetable','assignments','progress','mentorship','payments','profile'];
+function showPage(name){
+ if(!pages.includes(name))return;
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.getElementById('page-'+name).classList.add('active');
+ document.querySelectorAll('.nav-item[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===name));
+ document.getElementById('sidebar').classList.remove('open');
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('.nav-item[data-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open')}
+let toastTimer;
+function notify(message){
+ const t=document.getElementById('toast');t.textContent=message;t.style.display='block';
+ clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.display='none',3200);
+}
+function saveProfile(){
+ const name=document.getElementById('studentName').value.trim();
+ if(!name){notify('Please enter your full name.');return}
+
+ const profileData={
+  name,
+  preferredName:document.getElementById('studentPreferredName').value.trim(),
+  idNumber:document.getElementById('studentIdNumber').value.trim(),
+  dob:document.getElementById('studentDob').value,
+  gender:document.getElementById('studentGender').value,
+  nationality:document.getElementById('studentNationality').value.trim(),
+  language:document.getElementById('studentLanguage').value,
+  email:document.getElementById('studentEmail').value.trim(),
+  phone:document.getElementById('studentPhone').value.trim(),
+  whatsapp:document.getElementById('studentWhatsapp').value.trim(),
+  province:document.getElementById('studentProvince').value,
+  city:document.getElementById('studentCity').value.trim(),
+  subCity:document.getElementById('studentSubCity').value.trim(),
+  street:document.getElementById('studentStreet').value.trim(),
+  postalCode:document.getElementById('studentPostalCode').value.trim(),
+  school:document.getElementById('studentSchool').value.trim(),
+  schoolEmis:document.getElementById('studentSchoolEmis').value.trim(),
+  grade:document.getElementById('studentGrade').value,
+  stream:document.getElementById('studentStream').value,
+  subjects:document.getElementById('studentSubjects').value.trim(),
+  careerGoal:document.getElementById('studentCareerGoal').value.trim(),
+  guardianName:document.getElementById('studentGuardianName').value.trim(),
+  guardianRelation:document.getElementById('studentGuardianRelation').value,
+  guardianPhone:document.getElementById('studentGuardianPhone').value.trim(),
+  notes:document.getElementById('studentNotes').value.trim(),
+  completed:true
+ };
+
+ localStorage.setItem('aa_student_profile',JSON.stringify(profileData));
+ updateProfile();
+ notify('Your complete student profile has been saved.');
+}
+function updateProfile(){
+ const p=JSON.parse(localStorage.getItem('aa_student_profile')||'{}');
+ const displayName=p.preferredName||p.name;
+ if(p.name){
+  document.getElementById('welcomeName').textContent=displayName.split(' ')[0];
+  document.getElementById('topName').textContent=p.name;
+  document.getElementById('profileName').textContent=p.name;
+  document.getElementById('studentName').value=p.name;
+  document.getElementById('topAvatar').textContent=displayName.charAt(0).toUpperCase();
+  document.getElementById('bigAvatar').textContent=displayName.charAt(0).toUpperCase();
+ }
+ if(p.preferredName)document.getElementById('studentPreferredName').value=p.preferredName;
+ if(p.idNumber)document.getElementById('studentIdNumber').value=p.idNumber;
+ if(p.dob)document.getElementById('studentDob').value=p.dob;
+ if(p.gender)document.getElementById('studentGender').value=p.gender;
+ if(p.nationality)document.getElementById('studentNationality').value=p.nationality;
+ if(p.language)document.getElementById('studentLanguage').value=p.language;
+ if(p.email)document.getElementById('studentEmail').value=p.email;
+ if(p.phone)document.getElementById('studentPhone').value=p.phone;
+ if(p.whatsapp)document.getElementById('studentWhatsapp').value=p.whatsapp;
+ if(p.province)document.getElementById('studentProvince').value=p.province;
+ if(p.city)document.getElementById('studentCity').value=p.city;
+ if(p.subCity)document.getElementById('studentSubCity').value=p.subCity;
+ if(p.street)document.getElementById('studentStreet').value=p.street;
+ if(p.postalCode)document.getElementById('studentPostalCode').value=p.postalCode;
+ if(p.school)document.getElementById('studentSchool').value=p.school;
+ if(p.schoolEmis)document.getElementById('studentSchoolEmis').value=p.schoolEmis;
+ if(p.grade){
+  document.getElementById('topGrade').textContent=p.grade+' Student';
+  document.getElementById('studentGrade').value=p.grade;
+ }
+ if(p.stream)document.getElementById('studentStream').value=p.stream;
+ if(p.subjects)document.getElementById('studentSubjects').value=p.subjects;
+ if(p.careerGoal)document.getElementById('studentCareerGoal').value=p.careerGoal;
+ if(p.guardianName)document.getElementById('studentGuardianName').value=p.guardianName;
+ if(p.guardianRelation)document.getElementById('studentGuardianRelation').value=p.guardianRelation;
+ if(p.guardianPhone)document.getElementById('studentGuardianPhone').value=p.guardianPhone;
+ if(p.notes)document.getElementById('studentNotes').value=p.notes;
+
+ const statusTag=document.getElementById('profileCompletionTag');
+ const subtitle=document.getElementById('profileSubtitle');
+ const chipsEl=document.getElementById('profileChips');
+ if(p.completed){
+  statusTag.className='tag';
+  statusTag.textContent='✓ Profile Complete';
+  subtitle.textContent=[p.grade,p.school].filter(Boolean).join(' · ')||'Achievers Academy student';
+  const chips=[
+   p.school,
+   [p.subCity,p.city,p.province].filter(Boolean).join(', '),
+   p.idNumber?'ID: '+p.idNumber.slice(0,6)+'•••••••':''
+  ].filter(Boolean);
+  chipsEl.innerHTML=chips.map(c=>`<span class="chip">${c}</span>`).join('');
+ }
+}
+function searchDashboard(){
+ const q=document.getElementById('globalSearch').value.toLowerCase().trim();
+ if(!q)return;
+ const match={
+  'guide':'guides','library':'guides','study':'guides',
+  'class':'classes','subject':'classes','timetable':'timetable',
+  'schedule':'timetable','assignment':'assignments','test':'assignments',
+  'progress':'progress','mark':'progress','mentor':'mentorship',
+  'payment':'payments','fee':'payments','profile':'profile'
+ };
+ const found=Object.keys(match).find(k=>q.includes(k));
+ if(found){showPage(match[found]);notify('Showing '+match[found]+'.')}
+ else notify('No matching dashboard section found.');
+}
+function logout(){
+ if(confirm('Are you sure you want to sign out?')){
+  notify('Sign-out interface only. Authentication is not connected yet.');
+ }
+}
+document.getElementById('todayDate').textContent=new Date().toLocaleDateString('en-ZA',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+updateProfile();
+</script>
+</body>
+</html>
