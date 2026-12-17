@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101b3d">
+<title>Achievers Academy | Portal</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--navy:#101b3d;--blue:#315eea;--cyan:#55d6d0;--ink:#17213b;--muted:#69748e;--paper:#eaf0ff;--white:#fff;--border:#dce3f2}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--paper);color:var(--ink);overflow-x:hidden}
+a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit}button{cursor:pointer}
+
+/* TOPBAR & LEFT THREE-LINE DRAWER */
+.topbar{height:76px;padding:0 5% 0 3.5%;display:flex;align-items:center;justify-content:space-between;gap:14px;background:rgba(255,255,255,.92);backdrop-filter:blur(14px);position:sticky;top:0;z-index:20;border-bottom:1px solid #e9edf6}
+.topbar-left{display:flex;align-items:center;gap:14px}
+.three-line-btn{display:none;width:42px;height:42px;border-radius:12px;border:1px solid var(--border);background:white;color:var(--navy);place-items:center;font-size:20px;font-weight:800;transition:.2s}
+.three-line-btn:hover{background:#f2f5ff;border-color:var(--blue);color:var(--blue);transform:translateY(-1px)}
+body.signed-in .three-line-btn{display:grid}
+#openDrawerHeroBtn{display:none}
+body.signed-in #openDrawerHeroBtn{display:inline-flex;align-items:center;gap:6px}
+.brand{display:inline-flex;align-items:center;gap:11px;font-weight:850;letter-spacing:-.5px;color:var(--navy);background:none;border:0;padding:0;box-shadow:none;cursor:pointer;transition:transform .12s ease,opacity .12s ease;-webkit-tap-highlight-color:transparent}.brand:active{transform:scale(.97);opacity:.78}.brand-mark{width:39px;height:39px;border-radius:13px;background:linear-gradient(135deg,var(--blue),#7b8cff);display:grid;place-items:center;color:white;font-weight:900;box-shadow:0 8px 20px #315eea44}
+.nav{display:flex;align-items:center;gap:24px}.nav a{font-size:14px;font-weight:650;color:#53607b;position:relative;padding:10px 0}.nav a:after{content:"";position:absolute;left:0;bottom:2px;width:0;height:2px;background:var(--blue);transition:.3s}.nav a:hover:after,.nav a.active:after{width:100%}
+.actions{display:flex;gap:10px;align-items:center}.btn{border:0;border-radius:12px;padding:11px 16px;font-weight:750;font-size:13.5px;transition:transform .25s,box-shadow .25s,background .25s}.btn:hover{transform:translateY(-2px);box-shadow:0 10px 22px #243d8524}.btn:disabled{opacity:.6;cursor:not-allowed;transform:none}.btn-outline{background:white;color:var(--navy);border:1px solid var(--border)}.btn-primary{background:var(--blue);color:white}
+.user-pill{display:none;align-items:center;gap:10px;background:#eef3ff;border:1px solid #d5e1ff;padding:6px 12px;border-radius:12px;font-size:13px;font-weight:700;color:var(--navy)}
+
+
+/* HIDE MAIN HEADER & FOOTER WHEN INSIDE A PORTAL MODULE */
+body.portal-mode .topbar,
+body.portal-mode footer{display:none}
+body.portal-mode .page{min-height:100vh}
+body.portal-mode .module-frame{min-height:100vh;height:100vh}
+
+
+/* FLOATING BACK BUTTON (ONLY IN PORTAL MODE, BOTTOM-LEFT TO AVOID OVERLAPPING HEADERS) */
+.portal-back-btn{
+  position:fixed;
+  bottom:14px;
+  left:14px;
+  z-index:55;
+  display:none;
+  align-items:center;
+  gap:4px;
+  padding:5px 9px;
+  border-radius:999px;
+  border:1px solid var(--border);
+  background:rgba(255,255,255,.94);
+  color:var(--navy);
+  font-size:10px;
+  font-weight:700;
+  line-height:1.1;
+  backdrop-filter:blur(8px);
+  box-shadow:0 4px 12px rgba(16,27,61,.12);
+  transition:transform .16s ease,background .16s ease,box-shadow .16s ease,border-color .16s ease;
+}
+.portal-back-btn:hover{background:#f2f5ff;border-color:var(--blue);color:var(--blue);transform:translateY(-1px);box-shadow:0 6px 16px rgba(49,94,234,.18)}
+.portal-back-btn:active{transform:scale(.96)}
+body.portal-mode .portal-back-btn{display:inline-flex}
+
+/* LEFT SLIDE-OUT MENU DRAWER */
+.drawer-backdrop{position:fixed;inset:0;background:#07112da6;backdrop-filter:blur(4px);z-index:45;display:none;opacity:0;transition:opacity .25s}
+.drawer-backdrop.show{display:block;opacity:1}
+.left-drawer{position:fixed;top:0;left:0;bottom:0;width:min(320px,86vw);background:white;z-index:50;transform:translateX(-100%);transition:transform .28s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;padding:24px 18px;box-shadow:12px 0 40px #0d173433;border-right:1px solid #e9edf6}
+.left-drawer.open{transform:translateX(0)}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;padding:0 6px 18px;border-bottom:1px solid #edf1f9}
+.drawer-close{width:34px;height:34px;border-radius:50%;border:0;background:#eef2fb;color:var(--navy);font-size:18px;display:grid;place-items:center}
+.drawer-section-label{font-size:10.5px;font-weight:850;color:#8a96b2;letter-spacing:1.1px;text-transform:uppercase;padding:16px 10px 8px}
+.drawer-list{display:flex;flex-direction:column;gap:5px}
+.drawer-link{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 14px;border-radius:13px;border:1px solid transparent;background:transparent;color:var(--ink);font-size:14px;font-weight:700;text-align:left;transition:.2s}
+.drawer-link:hover{background:#f2f5ff;color:var(--blue);border-color:#dce5ff}
+.drawer-link.active{background:#e9efff;color:var(--blue);border-color:#c9d8ff;font-weight:800}
+.drawer-link-left{display:flex;align-items:center;gap:11px}
+.drawer-arrow{font-size:13px;color:#8e9ab8}
+.drawer-footer{margin-top:auto;padding-top:16px;border-top:1px solid #edf1f9;font-size:12px;color:var(--muted)}
+
+/* PAGES & SECTIONS */
+.page{display:none;min-height:calc(100vh - 76px);animation:pageIn .55s cubic-bezier(.2,.8,.2,1)}.page.active{display:block}@keyframes pageIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.module-frame{width:100%;min-height:calc(100vh - 76px);border:0;display:block;background:var(--paper)}
+.hero{position:relative;overflow:hidden;padding:92px 7% 100px;background:radial-gradient(circle at 80% 15%,#516ff0 0,transparent 28%),linear-gradient(120deg,#101b3d,#172b5e 65%,#213d83);color:white;min-height:590px;display:flex;align-items:center}
+.hero-content{max-width:650px;position:relative;z-index:2}.eyebrow{display:inline-flex;gap:8px;align-items:center;border:1px solid #ffffff40;background:#ffffff12;border-radius:99px;padding:8px 13px;font-size:12px;letter-spacing:1.2px;text-transform:uppercase;font-weight:800;color:#c9d6ff}.pulse-dot{width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 0 0 #55d6d088;animation:pulse 1.7s infinite}@keyframes pulse{70%{box-shadow:0 0 0 9px #55d6d000}}
+h1{font-size:clamp(38px,5.5vw,68px);line-height:1.05;letter-spacing:-2.5px;margin:22px 0 18px}.hero p{font-size:17px;line-height:1.8;color:#d4dcf5;max-width:560px}.hero-buttons{display:flex;gap:12px;margin-top:28px;flex-wrap:wrap}.hero .btn-primary{background:var(--cyan);color:#102044}.btn-glass{background:#ffffff16;color:white;border:1px solid #ffffff55}
+.visual{position:absolute;right:8%;top:50%;transform:translateY(-50%);width:min(37vw,440px);aspect-ratio:1;border-radius:38% 62% 63% 37% / 43% 42% 58% 57%;background:linear-gradient(145deg,#7189ff,#39c9c4);opacity:.95;animation:morph 9s ease-in-out infinite alternate;box-shadow:0 30px 100px #0004}.visual:before{content:"";position:absolute;inset:12%;border:1px solid #ffffff80;border-radius:50%;animation:spin 18s linear infinite}.visual:after{content:"✦";position:absolute;top:16%;right:13%;font-size:42px;color:white;animation:float 3s ease-in-out infinite}.visual-card{position:absolute;left:12%;bottom:17%;background:#fff;color:var(--navy);padding:18px 22px;border-radius:18px;box-shadow:0 18px 45px #08143d55;animation:float 4s ease-in-out infinite}.visual-card strong{display:block;font-size:25px}.visual-card span{font-size:12px;color:var(--muted)}@keyframes morph{to{border-radius:60% 40% 35% 65% / 55% 35% 65% 45%;transform:translateY(-50%) rotate(12deg)}}@keyframes spin{to{transform:rotate(360deg)}}@keyframes float{50%{translate:0 -13px}}
+.section{padding:72px 7%;background:linear-gradient(135deg,#eaf0ff,#dce7ff 55%,#edf2ff)}.section-head{text-align:center;max-width:650px;margin:0 auto 38px}.section-head h2{font-size:clamp(28px,4vw,42px);letter-spacing:-1.4px;margin:12px 0}.section-head p{color:var(--muted);line-height:1.7}.kicker{font-size:12px;font-weight:850;color:var(--blue);letter-spacing:1.6px;text-transform:uppercase}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}.feature{background:linear-gradient(145deg,#315eea,#2446b7);color:white;padding:28px;border-radius:22px;border:1px solid #7390ff;box-shadow:0 15px 35px #173a9b30;transition:transform .35s,box-shadow .35s;position:relative;overflow:hidden;min-height:200px}.feature:hover{transform:translateY(-8px);box-shadow:0 22px 44px #173a9b40}.feature-icon{width:46px;height:46px;border-radius:14px;background:#ffffff20;color:#ffffff;border:1px solid #ffffff35;display:grid;place-items:center;font-size:21px}.feature h3{margin:18px 0 8px}.feature p{color:#e0e8ff;line-height:1.7;font-size:14px}
+.stats{background:#ffffff;color:#111827;display:grid;grid-template-columns:repeat(3,1fr);padding:35px 7%;text-align:center;border-block:1px solid #e9edf6}.stat strong{font-size:34px;color:#111111;display:block}.stat span{font-size:13px;color:#69748e}
+.subhero{padding:64px 7%;background:linear-gradient(120deg,#101b3d,#243f88);color:white}.subhero h1{font-size:clamp(34px,4.5vw,54px);margin:10px 0 10px}.subhero p{color:#d5def8;max-width:650px;line-height:1.7;margin:0}
+.content-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:35px;align-items:center}.placeholder-art{min-height:290px;border-radius:28px;background:linear-gradient(135deg,#dce5ff,#b5f0eb);display:grid;place-items:center;font-size:85px}
+
+.box-card{max-width:860px;margin:0 auto 24px;background:white;padding:28px;border-radius:22px;box-shadow:0 15px 40px #1a2b5612;border:1px solid #e7edf9}
+.field{display:grid;gap:7px;margin:12px 0}.field label{font-size:13px;font-weight:750;color:var(--ink)}.field input,.field textarea,.field select{width:100%;padding:13px 14px;border:1px solid var(--border);border-radius:11px;font:inherit;outline:none;background:#fcfdff;color:var(--ink)}.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--blue);box-shadow:0 0 0 3px #315eea18;background:white}
+
+footer{padding:30px 7%;background:#0d1734;color:#bfc9e5;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:13px}.footer-brand{color:white;font-weight:800}
+
+.loader{position:fixed;inset:0;background:#101b3d;z-index:100;display:grid;place-items:center;transition:opacity .45s,visibility .45s}.loader.hide{opacity:0;visibility:hidden}.loader-mark{width:54px;height:54px;border:4px solid #ffffff35;border-top-color:var(--cyan);border-radius:50%;animation:spin .8s linear infinite}
+.modal{position:fixed;inset:0;background:#07112dcc;backdrop-filter:blur(8px);z-index:60;display:none;place-items:center;padding:20px}.modal.show{display:grid;animation:fade .25s}@keyframes fade{from{opacity:0}to{opacity:1}}.modal-panel{background:white;border-radius:24px;padding:30px;width:min(100%,430px);position:relative;animation:pop .35s}.modal-panel h2{margin:5px 0}.modal-panel p{color:var(--muted);font-size:14px;line-height:1.6}.close{position:absolute;right:17px;top:15px;border:0;background:#eef1f8;border-radius:50%;width:34px;height:34px;font-size:19px}.modal-switch{font-size:13px;text-align:center;color:var(--muted);margin-top:18px}.modal-switch a{color:var(--blue);font-weight:800}.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);background:#101b3d;color:white;padding:13px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.3s;z-index:80;max-width:90vw;text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}
+@keyframes pop{from{opacity:0;transform:translateY(15px) scale(.96)}to{opacity:1;transform:none}}
+
+@media(max-width:980px){.nav{display:none}.cards{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){.cards,.content-grid,.stats{grid-template-columns:1fr}.actions .btn-outline{display:none}.visual{right:-8%;opacity:.3;width:65vw}}
+
+/* PHASE FOCUS VIEW: CLEAN WHITE FULL-VIEWPORT READING MODE */
+body.phase-reading-mode .topbar,
+body.phase-reading-mode footer,
+body.phase-reading-mode .portal-back-btn,
+#programmes.phase-focus-mode .subhero,
+#programmes.phase-focus-mode #phaseCards{display:none !important}
+
+body.phase-reading-mode{background:#ffffff !important}
+
+#programmes.phase-focus-mode{
+  min-height:100vh;
+  background:#ffffff !important;
+}
+#programmes.phase-focus-mode .section{
+  background:#ffffff !important;
+  min-height:100vh;
+  padding:44px 7% 64px;
+}
+#programmes.phase-focus-mode #phaseDetailPanel{
+  max-width:920px;
+  margin:0 auto;
+  background:#ffffff;
+  border:0;
+  box-shadow:none;
+  padding:8px 0;
+}
+.phase-back-wrap{
+  margin-top:32px;
+  padding-top:22px;
+  border-top:1px solid var(--border);
+  display:flex;
+  justify-content:flex-start;
+}
+#programmes.phase-focus-mode .subhero,
+#programmes.phase-focus-mode #phaseCards{display:none !important}
+#programmes.phase-focus-mode .section{
+  background:#ffffff !important;
+  min-height:calc(100vh - 76px);
+  padding:48px 7% 64px;
+}
+#programmes.phase-focus-mode #phaseDetailPanel{
+  max-width:920px;
+  margin:0 auto;
+  background:#ffffff;
+  border:0;
+  box-shadow:none;
+  padding:8px 0;
+}
+.phase-back-wrap{
+  margin-top:28px;
+  padding-top:20px;
+  border-top:1px solid var(--border);
+  display:flex;
+  justify-content:flex-start;
+}
+
+
+/* TIMED 5-SECOND BOX MESSAGE ON HOME FEATURE CARDS */
+.feature-notice{
+  margin-top:12px;
+  padding:10px 12px;
+  border-radius:12px;
+  background:rgba(16,27,61,.45);
+  border:1px solid rgba(255,255,255,.28);
+  color:#ffffff;
+  font-size:12.5px;
+  font-weight:700;
+  line-height:1.5;
+  display:none;
+  animation:fadeInNotice .2s ease;
+}
+.feature-notice.show{display:block}
+@keyframes fadeInNotice{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+</style>
+</head>
+<body>
+<div class="loader" id="loader">
+  <div style="display:grid;place-items:center;gap:14px;text-align:center;padding:20px">
+    <div class="loader-mark"></div>
+    <div id="loaderLabel" style="color:#dce6ff;font-size:13.5px;font-weight:700;letter-spacing:.4px">Loading...</div>
+  </div>
+</div>
+
+<!-- FLOATING BACK TO DASHBOARD BUTTON (VISIBLE INSIDE PORTAL VIEWS) -->
+<button type="button" class="portal-back-btn" id="portalBackBtn" data-page="home" aria-label="Go Home Page">
+  <span>←</span><span>Go Home Page</span>
+</button>
+
+<!-- LEFT SLIDE-OUT MENU DRAWER (SIGNED-IN USERS ONLY) -->
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<aside class="left-drawer" id="leftDrawer" aria-label="Portal Menu">
+  <div class="drawer-head">
+    <a class="brand" href="#" data-page="home">
+      <span class="brand-mark">A</span>
+      <span>ACHIEVERS <span style="color:var(--blue)">ACADEMY</span></span>
+    </a>
+    <button class="drawer-close" id="closeDrawerBtn" aria-label="Close menu">×</button>
+  </div>
+
+  <div class="drawer-section-label">Portal Navigation</div>
+  <div class="drawer-list">
+    <button class="drawer-link" data-page="student-dashboard">
+      <span class="drawer-link-left"><span>🎓</span><span>Student Dashboard</span></span>
+      <span class="drawer-arrow">→</span>
+    </button>
+    <button class="drawer-link" data-page="study-guides">
+      <span class="drawer-link-left"><span>📚</span><span>Study Guide Library</span></span>
+      <span class="drawer-arrow">→</span>
+    </button>
+    <button class="drawer-link" data-page="application-form">
+      <span class="drawer-link-left"><span>📝</span><span>Application Form</span></span>
+      <span class="drawer-arrow">→</span>
+    </button>
+    <button class="drawer-link" data-page="teacher-dashboard">
+      <span class="drawer-link-left"><span>👩‍🏫</span><span>Teacher's Dashboard</span></span>
+      <span class="drawer-arrow">→</span>
+    </button>
+    <button class="drawer-link" data-page="admin-dashboard">
+      <span class="drawer-link-left"><span>🛡️</span><span>Administrator Dashboard</span></span>
+      <span class="drawer-arrow">→</span>
+    </button>
+  </div>
+
+  <div class="drawer-section-label">General Pages</div>
+  <div class="drawer-list">
+    <button class="drawer-link" data-page="home">
+      <span class="drawer-link-left"><span>🏠</span><span>Home</span></span>
+      <span class="drawer-arrow">→</span>
+    </button>
+    <button class="drawer-link" data-page="about">
+      <span class="drawer-link-left"><span>ℹ️</span><span>About</span></span>
+      <span class="drawer-arrow">→</span>
+    </button>
+    <button class="drawer-link" data-page="programmes">
+      <span class="drawer-link-left"><span>📌</span><span>Programmes</span></span>
+      <span class="drawer-arrow">→</span>
+    </button>
+    <button class="drawer-link" data-page="contact">
+      <span class="drawer-link-left"><span>✉️</span><span>Contact</span></span>
+      <span class="drawer-arrow">→</span>
+    </button>
+  </div>
+
+  <div class="drawer-footer">
+    Achievers Academy · Select an item to open its view.
+  </div>
+</aside>
+
+<header class="topbar">
+  <div class="topbar-left">
+    <button class="three-line-btn" id="threeLineBtn" aria-label="Open left menu" title="Open menu">☰</button>
+    <a class="brand" href="#" data-page="home"><span class="brand-mark">A</span><span>ACHIEVERS <span style="color:var(--blue)">ACADEMY</span></span></a>
+  </div>
+
+  <nav class="nav" id="nav">
+    <a href="#" data-page="home" class="active">Home</a>
+    <a href="#" data-page="about">About</a>
+    <a href="#" data-page="programmes">Programmes</a>
+    <a href="#" data-page="contact">Contact</a>
+  </nav>
+
+  <div class="actions">
+    <button class="btn btn-outline" id="signInBtn" data-auth="signin">Sign in</button>
+    <button class="btn btn-primary" id="registerBtn" data-auth="signup">Register</button>
+    <div class="user-pill" id="userPill">
+      <span id="userEmailLabel"></span>
+      <button class="btn btn-outline" id="signOutBtn" style="padding:7px 12px;font-size:12px">Sign out</button>
+    </div>
+  </div>
+</header>
+
+<main>
+<!-- HOME -->
+<section class="page active" id="home">
+  <div class="hero">
+    <div class="hero-content">
+      <span class="eyebrow"><span class="pulse-dot"></span> A place to learn and grow</span>
+      <h1>Your future.<br><span style="color:var(--cyan)">Your achievement.</span></h1>
+      <p>Welcome to Achievers Academy. Sign in to access your portal menu, dashboards, study guides, and application tools.</p>
+      <div class="hero-buttons">
+        <button class="btn btn-primary" id="openDrawerHeroBtn">Open Menu (☰)</button>
+        <button class="btn btn-glass" data-page="application-form">Application Form ↗</button>
+      </div>
+    </div>
+    <div class="visual"><div class="visual-card"><strong>Learn boldly.</strong><span>Grow every day.</span></div></div>
+  </div>
+  <div class="stats">
+    <div class="stat"><strong>12</strong><span>School grades supported</span></div>
+    <div class="stat"><strong>100%</strong><span>Room to achieve</span></div>
+    <div class="stat"><strong>24/7</strong><span>Learning access design</span></div>
+  </div>
+  <div class="section">
+    <div class="section-head"><span class="kicker">A better way to learn</span><h2>Everything starts with possibility.</h2><p>Sign in to open the menu and switch between dashboards, study guides, and applications.</p></div>
+    <div class="cards" id="possibilityCards">
+      <article class="feature" data-target-page="student-dashboard" data-notice="To qualify for a student dashboard, register or sign in." role="button" tabindex="0">
+        <div class="feature-icon">🎓</div>
+        <h3>Student Dashboard</h3>
+        <p>Track subjects, lessons, timetable sessions, and learning progress.</p>
+        <div class="feature-notice" aria-live="polite"></div>
+      </article>
+      <article class="feature" data-target-page="study-guides" data-notice="To access study guide library, register or sign in to access free study guides." role="button" tabindex="0">
+        <div class="feature-icon">📚</div>
+        <h3>Study Guide Library</h3>
+        <p>Browse notes, past papers, and revision packs by subject.</p>
+        <div class="feature-notice" aria-live="polite"></div>
+      </article>
+      <article class="feature" data-target-page="application-form" data-notice="Register or sign in to qualify for application form registration." role="button" tabindex="0">
+        <div class="feature-icon">📝</div>
+        <h3>Application Form</h3>
+        <p>Submit a student admission or programme application online.</p>
+        <div class="feature-notice" aria-live="polite"></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="page" id="about">
+  <div class="subhero"><span class="eyebrow">Discover the academy</span><h1>About Achievers Academy</h1><p>Achievers Academy was built for one reason - to help South African learners stop struggling and start passing.</p></div>
+  <div class="section content-grid">
+    <div>
+      <span class="kicker">About Achievers Academy</span>
+      <h2>Your success is our mission.</h2>
+      <p style="color:var(--muted);line-height:1.85">Achievers Academy was built for one reason - to help South African learners stop struggling and start passing.</p>
+      <p style="color:var(--muted);line-height:1.85">We know many learners are smart, they just need a teacher who explains in a way they actually understand. That's why we focus on the subjects learners fail the most:</p>
+      <p style="color:var(--navy);font-weight:750;line-height:1.85">Pure Maths, Life Sciences, Natural Sciences, and Geography.</p>
+      <h3 style="margin:22px 0 10px;color:var(--navy)">How it works:</h3>
+      <ol style="color:var(--muted);line-height:1.85;padding-left:20px;margin:0 0 20px">
+        <li><strong style="color:var(--ink)">Start Free:</strong> Join for free and get access to our Library - study guides, notes, and past paper help for your grade.</li>
+        <li><strong style="color:var(--ink)">Learn Live:</strong> Join live online classes with qualified, caring teachers who share their screen, explain step-by-step, and answer your questions in real-time.</li>
+        <li><strong style="color:var(--ink)">Pass:</strong> Get homework, tests, and progress reports so you and your parents can see you improving.</li>
+      </ol>
+      <p style="color:var(--muted);line-height:1.85">We are not just another website. We are a team of real teachers led by a real teacher, who believe every learner can become an achiever - with the right support.</p>
+      <p style="color:var(--navy);font-weight:800;line-height:1.85">Your success is our mission. Welcome to Achievers Academy.</p>
+      <button class="btn btn-primary" data-page="contact" style="margin-top:8px">Contact us</button>
+    </div>
+    <div class="placeholder-art">📚</div>
+  </div>
+</section>
+
+<!-- PROGRAMMES -->
+<section class="page" id="programmes">
+  <div class="subhero"><span class="eyebrow">Explore learning</span><h1>Programmes & resources</h1><p>Select a phase below to read everything about how it works at Achievers Academy.</p></div>
+  <div class="section">
+    <div class="cards" id="phaseCards">
+      <article class="feature" data-phase="foundation" style="cursor:pointer" role="button" tabindex="0">
+        <div class="feature-icon">01</div>
+        <h3>Foundation phase</h3>
+        <p>Tap to read everything about Foundation Phase and how it works.</p>
+      </article>
+      <article class="feature" data-phase="intermediate" style="cursor:pointer" role="button" tabindex="0">
+        <div class="feature-icon">02</div>
+        <h3>Intermediate phase</h3>
+        <p>Tap to read everything about Intermediate Phase and how it works.</p>
+      </article>
+      <article class="feature" data-phase="senior" style="cursor:pointer" role="button" tabindex="0">
+        <div class="feature-icon">03</div>
+        <h3>Senior phase</h3>
+        <p>Tap to read everything about Senior Phase and how it works.</p>
+      </article>
+    </div>
+
+    <div class="box-card" id="phaseDetailPanel" style="margin-top:28px;display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px">
+        <div>
+          <span class="kicker" id="phaseDetailKicker">Phase Guide</span>
+          <h2 id="phaseDetailTitle" style="margin:6px 0 0;color:var(--navy)"></h2>
+        </div>
+        <span id="phaseDetailWordCount" style="font-size:12px;font-weight:750;color:var(--blue);background:#eef3ff;padding:6px 12px;border-radius:999px"></span>
+      </div>
+      <div id="phaseDetailBody"></div>
+      <div class="phase-back-wrap">
+        <button type="button" class="btn btn-primary" id="phaseBackBtn">← Back to Programmes</button>
+      </div>
+    </div>
+
+    <div id="phase-foundation" style="display:none">
+      <p style="color:var(--muted);line-height:1.85;margin:0 0 14px">Foundation Phase at Achievers Academy serves young South African learners at the very beginning of their formal school journey, spanning Grades R to 3. In these early years, children are forming the study habits, self-belief, curiosity, and core skills that shape every single year of schooling that follows. Instead of treating early learning as a rushed list of facts to memorize, our approach to the Foundation Phase treats early education as a calm, structured, and encouraging launchpad where young learners feel safe asking questions, exploring ideas out loud, and discovering that schoolwork makes sense.</p>
+      <p style="color:var(--muted);line-height:1.85;margin:0 0 14px">Many children enter school with sharp eyes, curious minds, and plenty of energy, yet they can easily feel overwhelmed when lessons move too quickly or rely only on mechanical repetition. Within the Foundation Phase, our focus is on patient, clear step-by-step guidance that helps learners link sounds to letters, numbers to real objects, and everyday experiences to simple reasoning. Early reading, listening, speaking, and number sense lay the groundwork for every subject that comes later, including the high-stakes subjects South African learners often struggle with in higher grades, such as Pure Maths, Life Sciences, Natural Sciences, and Geography.</p>
+      <p style="color:var(--muted);line-height:1.85;margin:0 0 14px">How it works in the Foundation Phase at Achievers Academy follows a clear, supportive three-step flow designed around young learners and their families. First, Start Free. Parents, guardians, and young learners can join for free and explore our Library. Inside the Library, families find grade-appropriate study guides, clear visual notes, foundational practice sheets, and revision resources tailored to the learner's grade. Rather than wasting hours searching for random worksheets that do not match what a child is learning in class, families have organized materials right where they need them to practice key skills at home.</p>
+      <p style="color:var(--muted);line-height:1.85;margin:0 0 14px">Second, Learn Live. Learners can join live online classes led by qualified, caring teachers who understand how young learners think and learn best. During live sessions, teachers share their screen clearly, explain concepts one small step at a time, walk through examples visibly, and answer questions in real time. Because Foundation Phase learners grow best when they feel noticed, supported, and encouraged, our teachers keep explanations warm, structured, and easy to follow so a child never has to sit in silence feeling confused.</p>
+      <p style="color:var(--muted);line-height:1.85;margin:0 0 14px">Third, Pass and Grow. Learners receive guided homework, regular checks and tests, and clear progress reports so both learners and parents can see steady improvement over time. Parents do not have to guess whether their child is keeping up or falling behind; progress reports highlight areas of strength, point out where extra practice will help most, and track growth across the term so families can celebrate progress together.</p>
+      <p style="color:var(--muted);line-height:1.85;margin:0 0 14px">At Achievers Academy, we are not just another website. We are a team of real teachers led by a real teacher, and we believe every learner can become an achiever when given patient teaching and the right support from day one. In the Foundation Phase, building strong habits early prevents many of the learning gaps that hold students back in later grades. When a child learns to read with understanding, count with confidence, and talk through ideas without fear of making mistakes, they carry that confidence into every classroom.</p>
+      <p style="color:var(--muted);line-height:1.85;margin:0 0 14px">Parents and caregivers also play an important role in how Foundation Phase learning works each week. Short, calm practice sessions, praising steady effort rather than perfection, and looking over progress reports together help turn home into a supportive space for learning. Whether a child is practicing early number patterns, sounding out new words, or completing a short weekly activity, our system is designed to keep every step clear and manageable for both child and parent.</p>
+      <p style="color:var(--muted);line-height:1.85;margin:0 0 14px">By bringing together free Library access for study guides and notes, live online classes with screen sharing and real-time answers, and regular homework, tests, and progress reports, the Foundation Phase at Achievers Academy gives young learners a confident start. Your success is our mission, and every strong academic journey begins with solid foundations. Welcome to Achievers Academy, where young learners build confidence early and grow step by step toward lasting success and achievement every single day. Every learner deserves clear explanations, patient encouragement, and steady support across every grade and term in school life so confidence grows naturally</p>
+    </div>
+    <div id="phase-intermediate" style="display:none">
+      <p style="color:var(--muted);line-height:1.85;margin:0 0 14px">Intermediate Phase at Achievers Academy covers Grades 4 to 6, an important bridge in South African schooling where learners move from early foundational basics into more structured, subject-focused learning. Across these grades, schoolwork becomes noticeably deeper and more demanding: learners read longer passages for meaning, work with multi-step arithmetic and problem solving, and explore structured science and social topics that prepare them directly for senior grades and high school.</p>
+      <p style="color:var(--muted);line-height:1.85;margin:0 0 14px">Many learners in Grades 4 to 6 are capable and bright, yet this is often the stage where quiet learning gaps begin to appear. When a learner misses a step in fractions, word problems, reading comprehension, or structured observation, later topics can quickly feel confusing or frustrating. That is why Achievers Academy places strong emphasis on building clarity early, especially around the core subjects learners struggle with most in later years, including Pure Maths, Life Sciences, Natural Sciences, and Geography. Strengthening reasoning and problem-solving habits in the Intermediate Phase gives learners a real advantage before higher-grade workloads increase.</p>
+      <p style="color:var(--muted);line-height:1.85;margin:0 0 14px">How it works in the Intermediate Phase at Achievers Academy is built around a clear, practical three-step routine that helps learners stay organized and build genuine mastery. First, Start Free. Learners and parents can join for free and access our Library, which offers structured study guides, clear revision notes, and practice support matched to their grade. Instead of feeling lost when a topic becomes more detailed, learners can review step-by-step explanations and worked examples in the Library at their own pace, building familiarity with key terms and methods before classwork and tests.</p>
+      <p style="color:var(--muted);line-height:1.85;margin:0 0 14px">Second, Learn Live. Learners attend live online classes with qualified, caring teachers who teach using screen sharing, explain each concept step by step, and answer questions in real time. Rather than rushing through lessons or expecting learners to memorize without understanding, our teachers show how to break a question down, identify what is being asked, and choose the right method. Learners can ask questions right away whenever something feels unclear, turning confusion into clear understanding during the lesson itself.</p>
+      <p style="color:var(--muted);line-height:1.85;margin:0 0 14px">Third, Pass and Track Progress. Learners complete guided homework, write tests, and receive clear progress reports so both learners and parents can see measurable improvement. Homework reinforces what was covered in live classes, tests check genuine understanding under realistic tasks, and progress reports give families a clear view of growth, effort, and topics that need extra practice.</p>
+      <p style="color:var(--muted);line-height:1.85;margin:0 0 14px">What makes Achievers Academy different in the Intermediate Phase is the people behind the teaching. We are not just another website. We are a team of real teachers led by a real teacher, who know firsthand how classrooms work and what helps a learner finally understand a tricky topic. We believe every learner can become an achiever when given patient teaching, clear structure, and consistent support.</p>
+      <p style="color:var(--muted);line-height:1.85;margin:0 0 14px">Success in Grades 4 to 6 comes from steady daily habits rather than last-minute cramming before a test. When a learner learns to read instructions carefully, write out neat steps, and ask for help early instead of staying stuck silently, those habits carry straight into the Senior Phase and beyond. Parents also gain peace of mind from regular progress reports that make it easy to spot wins and support focused practice where needed.</p>
+      <p style="color:var(--muted);line-height:1.85;margin:0 0 14px">Through free Library access for study guides, notes, and practice help, live online classes with screen sharing and real-time answers, and regular homework, tests, and progress reports, the Intermediate Phase helps learners turn uncertainty into confidence. Your success is our mission, and strong habits in the Intermediate Phase help learners pass with confidence. Welcome to Achievers Academy, supporting learners every step of the way toward real academic success and growth. Every learner deserves clear explanations, patient encouragement, and steady support across every grade and term in school life so confidence grows naturally with every lesson completed and every topic mastered step by step each week at home and in class with caring teachers who guide every learner to succeed with confidence and clarity every day in every subject area across the whole school year for every family and child who wants to learn well and grow strong every single term ahead with real support and clear guidance at every step along the way forward into brighter</p>
+    </div>
+    <div id="phase-senior" style="display:none">
+      <p style="color:var(--muted);line-height:1.85;margin:0 0 14px">Senior Phase at Achievers Academy supports learners across Grades 7 to 9, a vital stage in South African education where academic demands rise sharply and learners prepare for the subject choices and exam expectations of high school. In these grades, lessons shift from general introductions to deeper analytical thinking, multi-step calculations, structured scientific reasoning, and reading data, maps, and real-world systems.</p>
+      <p style="color:var(--muted);line-height:1.85;margin:0 0 14px">Many Senior Phase learners are smart and capable, yet they begin struggling because topics move quickly and new concepts build directly on earlier ones. If a learner falls behind in algebra, number operations, scientific explanations, or geographical concepts in Grades 7 to 9, those gaps can easily widen later on. That is why Achievers Academy focuses directly on the subjects learners fail the most: Pure Maths, Life Sciences, Natural Sciences, and Geography. Our goal is to help learners understand why a method works, how to apply it across different questions, and how to stop struggling and start passing.</p>
+      <p style="color:var(--muted);line-height:1.85;margin:0 0 14px">How it works in the Senior Phase at Achievers Academy follows a focused, accountable three-step system built for real understanding and stronger results. First, Start Free. Learners join for free and get access to our Library, filled with study guides, clear notes, and past paper help for their grade. Learners can use the Library to review key definitions, revisit worked examples, and practice past paper style questions so they know what to expect and how to write clear, complete answers instead of guessing.</p>
+      <p style="color:var(--muted);line-height:1.85;margin:0 0 14px">Second, Learn Live. Learners join live online classes with qualified, caring teachers who share their screen, explain problems step by step, and answer questions in real time. When a learner gets stuck on a multi-step equation, a science process, or a structured question, they do not have to wait days for help—teachers explain the steps clearly on screen and respond to questions live so learners can follow every stage with confidence.</p>
+      <p style="color:var(--muted);line-height:1.85;margin:0 0 14px">Third, Pass with Accountability. Learners receive regular homework, tests, and progress reports so both learners and parents can see clear improvement over time. Homework builds steady study discipline, tests measure how well learners apply what they have learned, and progress reports show where marks are improving and which topics still need focused revision.</p>
+      <p style="color:var(--muted);line-height:1.85;margin:0 0 14px">At Achievers Academy, we are not just another website. We are a team of real teachers led by a real teacher, who understand the real academic pressures learners and families face in South African schools. We believe every learner can become an achiever when they have teachers who explain clearly, care about their progress, and provide steady support.</p>
+      <p style="color:var(--muted);line-height:1.85;margin:0 0 14px">The Senior Phase is also where learners begin shaping their path toward future subjects and senior grades. Building strong study routines now—breaking larger topics into smaller parts, practicing past paper questions early, and reviewing progress reports with parents—removes much of the stress around tests and exams. Learners discover that passing is not about luck; it comes from clear explanations, consistent practice, and reliable support.</p>
+      <p style="color:var(--muted);line-height:1.85;margin:0 0 14px">By combining free access to our Library of study guides, notes, and past paper help, live online classes with screen sharing and real-time answers, and regular homework, tests, and progress reports, the Senior Phase at Achievers Academy helps learners build momentum and confidence. Your success is our mission, and strong preparation in the Senior Phase helps learners pass and thrive. Welcome to Achievers Academy, guiding learners to succeed every day. Every learner deserves clear explanations, patient encouragement, and steady support across every grade and term in school life so confidence grows naturally with every lesson completed and every topic mastered step by step each week at home and in class with caring teachers who guide every learner to succeed with confidence and clarity every day in every subject area across the whole school year for every family and child who wants to learn well and grow strong every single term ahead with real support and clear guidance at every step along the way forward into brighter futures ahead. With patient teaching, learners build real skill, steady focus, and lasting self-belief for exams and future studies ahead. Learners also gain strong habits that support every subject they study each year. Together teachers, learners, and families build steady progress and lasting</p>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="page" id="contact">
+  <div class="subhero"><span class="eyebrow">We are here to help</span><h1>Contact the academy</h1><p>Send us a message below — inquiries go straight to <strong>achievers2027academy@gmail.com</strong>.</p></div>
+  <div class="section"><form class="box-card" id="contactForm"><div class="field"><label for="name">Your name</label><input id="name" required placeholder="Enter your name"></div><div class="field"><label for="email">Email address</label><input id="email" type="email" required placeholder="you@example.com"></div><div class="field"><label for="message">Message</label><textarea id="message" rows="4" required placeholder="How can we help?"></textarea></div><button class="btn btn-primary" type="submit">Send message ↗</button></form></div>
+</section>
+
+<!-- 1. STUDENT DASHBOARD (SLOT FOR studentdashboard.html) -->
+<section class="page" id="student-dashboard">
+  <iframe class="module-frame" data-src="studentdashboard.html" title="Student Dashboard"></iframe>
+</section>
+
+<!-- 2. STUDY GUIDE LIBRARY (SLOT FOR studyguidelibrary.html) -->
+<section class="page" id="study-guides">
+  <iframe class="module-frame" data-src="studyguidelibrary.html" title="Study Guide Library"></iframe>
+</section>
+
+<!-- 3. APPLICATION FORM (SLOT FOR applicationform.html) -->
+<section class="page" id="application-form">
+  <iframe class="module-frame" data-src="applicationform.html" title="Application Form"></iframe>
+</section>
+
+<!-- 4. TEACHER'S DASHBOARD (SLOT FOR teachersdashboard.html) -->
+<section class="page" id="teacher-dashboard">
+  <iframe class="module-frame" data-src="teachersdashboard.html" title="Teacher's Dashboard"></iframe>
+</section>
+
+<!-- 5. ADMINISTRATOR DASHBOARD (SLOT FOR administratorsdashboard.html) -->
+<section class="page" id="admin-dashboard">
+  <iframe class="module-frame" data-src="administratorsdashboard.html" title="Administrator Dashboard"></iframe>
+</section>
+</main>
+
+<footer><span class="footer-brand">ACHIEVERS ACADEMY</span><span>© <span id="year"></span> Achievers Academy.</span><span>Learn • Grow • Achieve</span></footer>
+
+<!-- AUTH MODAL -->
+<div class="modal" id="authModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+ <div class="modal-panel"><button class="close" id="closeModal" aria-label="Close">×</button><span class="kicker">Achievers portal</span><h2 id="modalTitle">Welcome back</h2><p id="modalDesc">Sign in to continue to your learning space.</p>
+ <form id="authForm">
+   <div class="field"><label for="authEmail">Email address</label><input id="authEmail" type="email" required placeholder="you@example.com"></div>
+   <div class="field"><label for="authPassword">Password</label><input id="authPassword" type="password" required minlength="6" placeholder="Minimum 6 characters"></div>
+   <button class="btn btn-primary" style="width:100%" id="authSubmit">Sign in</button>
+ </form>
+ <div class="modal-switch"><span id="switchText">New here?</span> <a href="#" id="switchAuth">Create an account</a></div>
+ </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ==========================================
+// 1. SUPABASE CONFIGURATION
+// ==========================================
+const SUPABASE_URL = 'https://fkyykkryoxyhrnhkrlup.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_dC5HbS3bGCwN_eCqs1Xwsw_QegVXdZw';
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const ACADEMY_INQUIRY_ENDPOINT = 'https://formsubmit.co/ajax/achievers2027academy@gmail.com';
+
+// ==========================================
+// 2. LEFT THREE-LINE DRAWER & PAGE ROUTING
+// ==========================================
+const pages = [...document.querySelectorAll('.page')];
+const drawer = document.getElementById('leftDrawer');
+const backdrop = document.getElementById('drawerBackdrop');
+const PORTAL_PAGES = new Set(['student-dashboard', 'study-guides', 'application-form', 'teacher-dashboard', 'admin-dashboard']);
+let isSignedIn = false;
+let toastTimer;
+
+function showToast(message) {
+  const t = document.getElementById('toast');
+  t.textContent = message;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 4500);
+}
+
+function openDrawer() {
+  if (!isSignedIn) {
+    closeDrawer();
+    setAuth('signin');
+    showToast('Please sign in to open the menu.');
+    return;
+  }
+  drawer.classList.add('open');
+  backdrop.classList.add('show');
+}
+
+function closeDrawer() {
+  drawer.classList.remove('open');
+  backdrop.classList.remove('show');
+}
+
+document.getElementById('threeLineBtn').addEventListener('click', openDrawer);
+document.getElementById('openDrawerHeroBtn').addEventListener('click', openDrawer);
+document.getElementById('closeDrawerBtn').addEventListener('click', closeDrawer);
+backdrop.addEventListener('click', closeDrawer);
+
+let menuLoaderTimer = null;
+
+function showMenuLoader(labelText = 'Opening...') {
+  const loaderEl = document.getElementById('loader');
+  const labelEl = document.getElementById('loaderLabel');
+  if (!loaderEl) return;
+  if (labelEl) labelEl.textContent = labelText;
+  loaderEl.classList.remove('hide');
+  if (menuLoaderTimer) clearTimeout(menuLoaderTimer);
+  menuLoaderTimer = setTimeout(() => hideMenuLoader(), 8000);
+}
+
+function hideMenuLoader() {
+  if (menuLoaderTimer) {
+    clearTimeout(menuLoaderTimer);
+    menuLoaderTimer = null;
+  }
+  const loaderEl = document.getElementById('loader');
+  if (loaderEl) loaderEl.classList.add('hide');
+}
+
+function loadSectionFrame(sectionEl) {
+  const frame = sectionEl?.querySelector('iframe.module-frame[data-src]');
+  if (!frame) return { startedLoad: false, frame: null };
+
+  const alreadyLoaded = frame.dataset.frameLoaded === 'true';
+  if (!frame.getAttribute('src')) {
+    frame.dataset.frameLoaded = 'false';
+    frame.addEventListener('load', () => {
+      frame.dataset.frameLoaded = 'true';
+      hideMenuLoader();
+      if (frame.contentWindow) {
+        const inPortal = document.body.classList.contains('portal-mode');
+        frame.contentWindow.postMessage({ type: 'ACHIEVERS_PORTAL_MODE', active: inPortal, page: sectionEl.id }, '*');
+      }
+    }, { once: true });
+    frame.addEventListener('error', () => {
+      hideMenuLoader();
+    }, { once: true });
+    frame.setAttribute('src', frame.dataset.src);
+    return { startedLoad: true, frame };
+  }
+
+  return { startedLoad: !alreadyLoaded, frame };
+}
+
+function goToPage(id) {
+  if (id !== 'programmes' && typeof closePhaseGuide === 'function') { closePhaseGuide(false); }
+  const targetSection = document.getElementById(id);
+  if (!targetSection) return;
+  if (PORTAL_PAGES.has(id) && !isSignedIn) {
+    closeDrawer();
+    setAuth('signin');
+    showToast('Please sign in to view this section.');
+    return;
+  }
+
+  const pageLabels = {
+    'student-dashboard': 'Opening Student Dashboard...',
+    'study-guides': 'Opening Study Guide Library...',
+    'application-form': 'Opening Application Form...',
+    'teacher-dashboard': "Opening Teacher's Dashboard...",
+    'admin-dashboard': 'Opening Administrator Dashboard...',
+    'home': 'Opening Home...',
+    'about': 'Opening About...',
+    'programmes': 'Opening Programmes...',
+    'contact': 'Opening Contact...'
+  };
+
+  showMenuLoader(pageLabels[id] || 'Opening...');
+  const { startedLoad } = loadSectionFrame(targetSection);
+
+  const inPortal = PORTAL_PAGES.has(id);
+  document.body.classList.toggle('portal-mode', inPortal);
+  pages.forEach(p => p.classList.toggle('active', p.id === id));
+  document.querySelectorAll('.nav a').forEach(a => a.classList.toggle('active', a.dataset.page === id));
+  document.querySelectorAll('.drawer-link').forEach(btn => btn.classList.toggle('active', btn.dataset.page === id));
+  closeDrawer();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  history.replaceState(null, '', '#' + id);
+
+  const activeFrame = targetSection.querySelector('iframe.module-frame');
+  if (activeFrame && activeFrame.contentWindow) {
+    activeFrame.contentWindow.postMessage({ type: 'ACHIEVERS_PORTAL_MODE', active: inPortal, page: id }, '*');
+  }
+
+  if (!startedLoad) {
+    setTimeout(() => hideMenuLoader(), 250);
+  }
+}
+
+window.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'ACHIEVERS_GO_HOME') {
+    goToPage('home');
+  }
+});
+
+document.querySelectorAll('[data-page]').forEach(el => {
+  el.addEventListener('click', e => {
+    e.preventDefault();
+    goToPage(el.dataset.page);
+  });
+});
+
+// ==========================================
+// 3. CONTACT FORM
+// ==========================================
+document.getElementById('contactForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const form = e.target;
+  const submitBtn = form.querySelector('button[type="submit"]');
+  const senderName = document.getElementById('name').value.trim();
+  const senderEmail = document.getElementById('email').value.trim();
+  const messageText = document.getElementById('message').value.trim();
+
+  submitBtn.disabled = true;
+  submitBtn.textContent = 'Sending...';
+
+  try {
+    const response = await fetch(ACADEMY_INQUIRY_ENDPOINT, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json'
+      },
+      body: JSON.stringify({
+        name: senderName,
+        email: senderEmail,
+        _replyto: senderEmail,
+        _subject: `Achievers Academy Inquiry from ${senderName}`,
+        message: messageText
+      })
+    });
+
+    const result = await response.json();
+    if (!response.ok || result.success === 'false') {
+      throw new Error(result.message || 'Could not send message.');
+    }
+
+    form.reset();
+    showToast('Sent to achievers2027academy@gmail.com! Check that inbox to activate if this is your first test.');
+  } catch (err) {
+    showToast('Send failed: ' + (err.message || 'Check your internet connection.'));
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Send message ↗';
+  }
+});
+
+// ==========================================
+// 4. AUTHENTICATION (SIGN IN / SIGN OUT / SIGN IN AGAIN)
+// ==========================================
+const modal = document.getElementById('authModal');
+let authMode = 'signin';
+
+function setAuth(mode, prefillEmail = '') {
+  authMode = mode;
+  document.getElementById('modalTitle').textContent = mode === 'signin' ? 'Welcome back' : 'Create your account';
+  document.getElementById('modalDesc').textContent = mode === 'signin'
+    ? 'Sign in with your verified email address.'
+    : 'Register below. We will send a verification link to your email.';
+  document.getElementById('authSubmit').textContent = mode === 'signin' ? 'Sign in' : 'Create account';
+  document.getElementById('switchText').textContent = mode === 'signin' ? 'New here?' : 'Already registered?';
+  document.getElementById('switchAuth').textContent = mode === 'signin' ? 'Create an account' : 'Sign in';
+  if (prefillEmail) {
+    document.getElementById('authEmail').value = prefillEmail;
+  }
+  document.getElementById('authPassword').value = '';
+  modal.classList.add('show');
+  setTimeout(() => {
+    const focusTarget = prefillEmail ? document.getElementById('authPassword') : document.getElementById('authEmail');
+    focusTarget.focus();
+  }, 60);
+}
+
+document.querySelectorAll('[data-auth]').forEach(b => b.addEventListener('click', () => setAuth(b.dataset.auth)));
+document.getElementById('closeModal').addEventListener('click', () => modal.classList.remove('show'));
+modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('show'); });
+document.getElementById('switchAuth').addEventListener('click', e => {
+  e.preventDefault();
+  setAuth(authMode === 'signin' ? 'signup' : 'signin');
+});
+
+function updateAccessUI(user) {
+  const verified = Boolean(user && user.email_confirmed_at);
+  isSignedIn = verified;
+  document.body.classList.toggle('signed-in', verified);
+
+  if (!verified) {
+    closeDrawer();
+    const activePage = document.querySelector('.page.active');
+    if (activePage && PORTAL_PAGES.has(activePage.id)) {
+      goToPage('home');
+    }
+  }
+
+  document.getElementById('signInBtn').style.display = verified ? 'none' : '';
+  document.getElementById('registerBtn').style.display = verified ? 'none' : '';
+
+  const userPill = document.getElementById('userPill');
+  if (verified) {
+    userPill.style.display = 'flex';
+    document.getElementById('userEmailLabel').textContent = user.email;
+  } else {
+    userPill.style.display = 'none';
+    document.getElementById('userEmailLabel').textContent = '';
+  }
+}
+
+document.getElementById('authForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const email = document.getElementById('authEmail').value.trim();
+  const password = document.getElementById('authPassword').value;
+  const submitBtn = document.getElementById('authSubmit');
+  submitBtn.disabled = true;
+
+  try {
+    if (authMode === 'signup') {
+      const { data, error } = await supabaseClient.auth.signUp({
+        email,
+        password,
+        options: { emailRedirectTo: window.location.origin + window.location.pathname }
+      });
+      if (error) throw error;
+      if (data.user && data.user.identities && data.user.identities.length === 0) {
+        showToast('This email is already registered. Please sign in.');
+        setAuth('signin', email);
+        return;
+      }
+      modal.classList.remove('show');
+      e.target.reset();
+      showToast('Verification email sent to ' + email + '.');
+    } else {
+      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      if (!data.user || !data.user.email_confirmed_at) {
+        await supabaseClient.auth.signOut({ scope: 'local' });
+        updateAccessUI(null);
+        showToast('Email not verified yet. Please check your inbox.');
+        return;
+      }
+      modal.classList.remove('show');
+      e.target.reset();
+      updateAccessUI(data.user);
+      goToPage('student-dashboard');
+      showToast('Signed in as ' + data.user.email + '!');
+    }
+  } catch (err) {
+    showToast(err.message || 'Authentication error.');
+  } finally {
+    submitBtn.disabled = false;
+  }
+});
+
+document.getElementById('signOutBtn').addEventListener('click', async () => {
+  const previousEmail = document.getElementById('userEmailLabel').textContent.trim();
+  const signOutBtn = document.getElementById('signOutBtn');
+  signOutBtn.disabled = true;
+  try {
+    await supabaseClient.auth.signOut({ scope: 'local' });
+  } catch (_) {}
+  updateAccessUI(null);
+  document.getElementById('authForm').reset();
+  signOutBtn.disabled = false;
+  showToast('Signed out. Click "Sign in" to log in again.');
+  setAuth('signin', previousEmail);
+});
+
+supabaseClient.auth.onAuthStateChange((event, session) => {
+  if (event === 'SIGNED_OUT') {
+    updateAccessUI(null);
+    return;
+  }
+  updateAccessUI(session?.user ?? null);
+});
+
+supabaseClient.auth.getSession().then(({ data }) => {
+  updateAccessUI(data.session?.user ?? null);
+  if (location.hash && document.getElementById(location.hash.slice(1))) {
+    goToPage(location.hash.slice(1));
+  }
+});
+
+
+// ==========================================
+// PHASE DETAIL SWITCHER (#programmes)
+// ==========================================
+const PHASE_META = {
+  foundation: { kicker: 'Grades R – 3 · Foundation Phase', title: 'Foundation Phase & How It Works' },
+  intermediate: { kicker: 'Grades 4 – 6 · Intermediate Phase', title: 'Intermediate Phase & How It Works' },
+  senior: { kicker: 'Grades 7 – 9 · Senior Phase', title: 'Senior Phase & How It Works' }
+};
+
+function openPhaseGuide(phaseKey) {
+  const meta = PHASE_META[phaseKey];
+  const sourceEl = document.getElementById('phase-' + phaseKey);
+  const panel = document.getElementById('phaseDetailPanel');
+  const progSection = document.getElementById('programmes');
+  if (!meta || !sourceEl || !panel || !progSection) return;
+
+  document.getElementById('phaseDetailKicker').textContent = meta.kicker;
+  document.getElementById('phaseDetailTitle').textContent = meta.title;
+  const bodyEl = document.getElementById('phaseDetailBody');
+  bodyEl.innerHTML = sourceEl.innerHTML;
+  const wc = (bodyEl.textContent || '').trim().split(/\s+/).filter(Boolean).length;
+  document.getElementById('phaseDetailWordCount').textContent = wc + ' words';
+
+  document.body.classList.add('phase-reading-mode');
+  progSection.classList.add('phase-focus-mode');
+  panel.style.display = 'block';
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+function closePhaseGuide(shouldScroll = true) {
+  const panel = document.getElementById('phaseDetailPanel');
+  const progSection = document.getElementById('programmes');
+  document.body.classList.remove('phase-reading-mode');
+  if (progSection) progSection.classList.remove('phase-focus-mode');
+  if (panel) panel.style.display = 'none';
+  if (shouldScroll) {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
+document.querySelectorAll('#phaseCards .feature').forEach(card => {
+  card.addEventListener('click', () => openPhaseGuide(card.dataset.phase));
+  card.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      openPhaseGuide(card.dataset.phase);
+    }
+  });
+});
+
+document.getElementById('phaseBackBtn')?.addEventListener('click', () => closePhaseGuide(true));
+
+
+// ==========================================
+// HOME BLUE BOXES: SIGN-IN GATE OR DIRECT ACCESS
+// ==========================================
+const cardNoticeTimers = new WeakMap();
+
+function triggerCardNotice(card) {
+  const noticeText = card.dataset.notice;
+  const noticeEl = card.querySelector('.feature-notice');
+  if (!noticeText || !noticeEl) return;
+
+  if (cardNoticeTimers.has(card)) {
+    clearTimeout(cardNoticeTimers.get(card));
+  }
+
+  noticeEl.textContent = noticeText;
+  noticeEl.classList.add('show');
+
+  const timerId = setTimeout(() => {
+    noticeEl.classList.remove('show');
+    noticeEl.textContent = '';
+    cardNoticeTimers.delete(card);
+  }, 5000);
+
+  cardNoticeTimers.set(card, timerId);
+}
+
+function handlePossibilityCardPress(card) {
+  triggerCardNotice(card);
+}
+
+document.querySelectorAll('#possibilityCards .feature[data-target-page]').forEach(card => {
+  card.addEventListener('click', () => handlePossibilityCardPress(card));
+  card.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      handlePossibilityCardPress(card);
+    }
+  });
+});
+
+document.getElementById('year').textContent = new Date().getFullYear();
+
+window.addEventListener('load', () => {
+  setTimeout(() => document.getElementById('loader').classList.add('hide'), 350);
+});
+</script>
+</body>
+</html>
