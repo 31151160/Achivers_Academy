@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101b3d">
+<title>Achievers Academy | Teacher Dashboard</title>
+<style>
+:root{--navy:#101b3d;--navy2:#172b5e;--blue:#315eea;--blue2:#2446b7;--cyan:#55d6d0;--ink:#17213b;--muted:#69748e;--paper:#eef3ff;--line:#e3eaf8;--white:#fff;--green:#15966b;--orange:#df8b26;--red:#d94a5a}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}
+.hidden{display:none!important}
+.btn{border:0;border-radius:11px;padding:11px 16px;font-weight:800;transition:transform .2s,box-shadow .2s,background .2s}.btn:hover{transform:translateY(-2px);box-shadow:0 9px 22px #243d8522}.primary{background:var(--blue);color:white}.outline{background:white;color:var(--navy);border:1px solid var(--line)}.soft{background:#edf2ff;color:var(--blue)}.danger{background:#fff0f1;color:var(--red)}
+/* Application shell */
+.app{min-height:100vh;display:grid;grid-template-columns:258px minmax(0,1fr)}
+.sidebar{background:linear-gradient(180deg,#101b3d,#142656 70%,#172f70);color:white;padding:22px 15px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;z-index:30}
+.side-brand{display:flex;align-items:center;gap:10px;padding:0 10px 25px;font-weight:900;letter-spacing:.2px}.side-brand small{display:block;color:#9fafe0;font-size:9px;letter-spacing:1.5px;margin-top:3px}
+.brand-mark{width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,var(--blue),#7b8cff);display:grid;place-items:center;box-shadow:0 8px 20px #315eea44}
+.nav-label{font-size:9px;text-transform:uppercase;letter-spacing:1.5px;color:#8295ca;font-weight:900;padding:13px 12px 8px}
+.side-nav{display:grid;gap:5px}.side-nav button{display:flex;align-items:center;gap:12px;text-align:left;border:0;background:transparent;color:#c6d1ee;border-radius:11px;padding:11px 12px;font-size:13px;font-weight:700;transition:.2s}.side-nav button:hover{background:#ffffff12;color:white}.side-nav button.active{background:linear-gradient(100deg,#315eea,#426df2);color:white;box-shadow:0 9px 22px #07112d35}.nav-ico{width:22px;text-align:center;font-size:16px}
+.side-bottom{margin-top:auto}.help-card{margin:15px 5px;background:#ffffff12;border:1px solid #ffffff20;padding:13px;border-radius:13px}.help-card strong{font-size:12px}.help-card p{font-size:10px;color:#b8c6e8;line-height:1.5;margin:6px 0 9px}.help-card button{border:0;background:#ffffff1c;color:white;border-radius:8px;padding:7px 9px;font-size:10px;font-weight:800}
+.side-user{display:flex;align-items:center;gap:10px;padding:14px 8px 2px;border-top:1px solid #ffffff20}.avatar{width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,#55d6d0,#315eea);display:grid;place-items:center;color:#fff;font-weight:900;font-size:13px}.user-copy{min-width:0}.user-copy strong{font-size:11px;display:block}.user-copy span{font-size:9px;color:#9fafe0}
+.main{min-width:0}.topbar{height:76px;background:#ffffffed;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 30px;position:sticky;top:0;z-index:20;backdrop-filter:blur(14px)}.top-left{display:flex;align-items:center;gap:14px}.mobile-menu{display:none;border:1px solid var(--line);background:white;border-radius:9px;padding:8px 10px}.crumb{font-size:12px;color:var(--muted)}.crumb strong{color:var(--ink);font-size:14px;display:block;margin-top:3px}.top-right{display:flex;align-items:center;gap:12px}.search-wrap{position:relative}.search-wrap input{width:220px;border:1px solid var(--line);border-radius:10px;padding:10px 12px 10px 34px;background:#fbfcff;outline:none;font-size:12px}.search-wrap span{position:absolute;left:11px;top:8px;color:#8190af}.icon-btn{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:white;color:#53617d;position:relative}.notification-dot{position:absolute;width:7px;height:7px;border-radius:50%;background:#e05d65;right:7px;top:7px;border:1px solid white}.top-avatar{width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,#315eea,#55d6d0);display:grid;place-items:center;color:white;font-size:12px;font-weight:900}
+.content{padding:28px 30px 50px;max-width:1500px;margin:auto}.welcome{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:23px}.welcome h1{font-size:25px;letter-spacing:-.9px;margin:0 0 5px}.welcome p{margin:0;color:var(--muted);font-size:12px}.welcome-actions{display:flex;gap:9px;flex-wrap:wrap}
+.page{display:none;animation:pageIn .45s cubic-bezier(.2,.8,.2,1)}.page.active{display:block}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:20px}.stat-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:0 9px 26px #1a2b5608;position:relative;overflow:hidden}.stat-card:after{content:"";position:absolute;width:85px;height:85px;border:1px solid #315eea12;border-radius:50%;right:-36px;top:-38px}.stat-top{display:flex;justify-content:space-between;align-items:center}.stat-icon{width:34px;height:34px;border-radius:11px;background:#edf2ff;color:var(--blue);display:grid;place-items:center;font-size:16px}.stat-card strong{display:block;font-size:27px;margin:12px 0 2px;letter-spacing:-1px;color:#111827}.stat-card span{font-size:10px;color:var(--muted);font-weight:700}.stat-trend{font-size:9px!important;color:var(--green)!important;background:#e8f8f1;padding:5px 7px;border-radius:99px}
+.panel{background:white;border:1px solid var(--line);border-radius:17px;padding:19px;box-shadow:0 8px 25px #1a2b5608;min-width:0}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.panel-head h3{font-size:14px;margin:0}.panel-head p{font-size:10px;color:var(--muted);margin:4px 0 0}.link-btn{border:0;background:transparent;color:var(--blue);font-size:11px;font-weight:850}
+.dashboard-grid{display:grid;grid-template-columns:1.35fr .9fr;gap:15px}.class-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.class-card{border:1px solid #e2e9f8;border-radius:13px;padding:13px;transition:.25s;background:linear-gradient(145deg,#fff,#f7f9ff)}.class-card:hover{transform:translateY(-4px);box-shadow:0 12px 25px #1a2b5615}.class-color{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:#eaf0ff;color:var(--blue);font-size:14px}.class-card h4{font-size:12px;margin:11px 0 3px}.class-card p{font-size:10px;color:var(--muted);margin:0}.class-footer{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid #edf0f7}.class-footer span{font-size:9px;color:var(--muted)}.class-footer button{border:0;background:#edf2ff;color:var(--blue);border-radius:7px;padding:6px 8px;font-size:9px;font-weight:850}
+.activity-list{display:grid;gap:13px}.activity{display:flex;gap:10px;align-items:flex-start}.activity-mark{width:29px;height:29px;border-radius:9px;display:grid;place-items:center;background:#edf2ff;color:var(--blue);flex:0 0 auto;font-size:13px}.activity strong{font-size:11px;display:block}.activity p{font-size:10px;color:var(--muted);margin:3px 0 0;line-height:1.5}.activity time{font-size:9px;color:#93a0b8}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:15px}.task-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #edf0f7}.task-row:last-child{border-bottom:0}.task-copy strong{font-size:11px;display:block}.task-copy span{font-size:9px;color:var(--muted)}.pill{font-size:9px;font-weight:850;padding:5px 8px;border-radius:99px;white-space:nowrap}.pill.blue{background:#edf2ff;color:var(--blue)}.pill.green{background:#e8f8f1;color:var(--green)}.pill.orange{background:#fff4e5;color:#b97918}.pill.red{background:#fff0f1;color:var(--red)}
+.section-title{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:17px}.section-title h2{font-size:21px;margin:0;letter-spacing:-.6px}.section-title p{font-size:11px;color:var(--muted);margin:5px 0 0}.section-actions{display:flex;gap:8px;flex-wrap:wrap}
+.toolbar{display:flex;justify-content:space-between;gap:10px;margin-bottom:13px;flex-wrap:wrap}.toolbar input,.toolbar select{border:1px solid var(--line);border-radius:9px;padding:10px 12px;background:white;outline:none;font-size:11px;color:var(--ink)}.toolbar input{min-width:210px}
+.table-wrap{overflow:auto;background:white;border:1px solid var(--line);border-radius:15px;box-shadow:0 8px 25px #1a2b5608}table{border-collapse:collapse;width:100%;min-width:650px}th{text-align:left;font-size:9px;letter-spacing:.8px;text-transform:uppercase;color:#8090ad;background:#f8faff;padding:13px 15px;border-bottom:1px solid var(--line)}td{padding:13px 15px;border-bottom:1px solid #edf0f7;font-size:11px;color:#40506f}tr:last-child td{border-bottom:0}td strong{color:var(--ink);font-size:11px}.table-action{border:0;background:#edf2ff;color:var(--blue);border-radius:7px;padding:6px 9px;font-size:9px;font-weight:850}
+.empty{padding:30px;text-align:center;background:#fff;border:1px dashed #cbd7ef;border-radius:14px;color:var(--muted);font-size:11px}.empty strong{display:block;font-size:13px;color:var(--ink);margin-bottom:5px}
+.resource-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.resource-card{background:linear-gradient(145deg,#315eea,#2446b7);color:white;border:1px solid #7893ff;border-radius:15px;padding:16px;box-shadow:0 12px 27px #173a9b1f;transition:.3s;position:relative;overflow:hidden}.resource-card:hover{transform:translateY(-6px) rotate(-.5deg);box-shadow:0 20px 35px #173a9b35}.resource-card:after{content:"";position:absolute;width:100px;height:100px;border:1px solid #ffffff30;border-radius:50%;right:-42px;top:-42px}.resource-icon{width:37px;height:37px;border-radius:11px;background:#ffffff20;display:grid;place-items:center;font-weight:900}.resource-card h4{font-size:12px;margin:13px 0 5px}.resource-card p{color:#dce5ff;font-size:10px;margin:0 0 12px}.resource-card .resource-meta{font-size:9px;color:#d0dcff}.resource-card button{margin-top:12px;border:1px solid #ffffff55;background:#ffffff18;color:white;border-radius:8px;padding:7px 9px;font-size:9px;font-weight:850}
+.attendance-actions{display:flex;gap:7px}.status-select{border:1px solid var(--line);border-radius:8px;padding:6px;font-size:10px;background:white}.attendance-summary{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.attendance-summary span{padding:7px 10px;border-radius:8px;font-size:10px;font-weight:800;background:#f0f4ff;color:#53617d}
+.notice{padding:14px 15px;border-radius:13px;background:#edf3ff;border:1px solid #dce7ff;color:#51617e;font-size:10px;line-height:1.6;margin-top:15px}
+.modal-backdrop{position:fixed;inset:0;background:#07112dcc;backdrop-filter:blur(7px);z-index:80;display:none;place-items:center;padding:18px}.modal-backdrop.show{display:grid;animation:fade .2s}.modal{background:white;border-radius:21px;padding:25px;width:min(100%,520px);max-height:90vh;overflow:auto;box-shadow:0 25px 70px #07112d55;animation:pop .3s;position:relative}.modal h3{margin:6px 0 4px;font-size:20px}.modal>p{color:var(--muted);font-size:11px;line-height:1.6;margin:0 0 16px}.modal-close{position:absolute;right:15px;top:14px;border:0;background:#edf2fb;border-radius:50%;width:32px;height:32px;font-size:18px}.modal .field{margin:11px 0}.modal .field label{font-size:11px}.modal .field input,.modal .field select,.modal .field textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:#fbfcff;color:var(--ink);outline:none;font-size:12px}.modal-actions{display:flex;gap:9px;margin-top:17px}.profile-top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding-bottom:16px;border-bottom:1px solid #edf0f7;margin-bottom:16px}
+.profile-identity{display:flex;align-items:center;gap:14px}
+.profile-big-avatar{width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,#315eea,#55d6d0);color:white;display:grid;place-items:center;font-size:20px;font-weight:900;flex:0 0 auto}
+.form-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.field{display:grid;gap:7px;margin:13px 0}.field label{font-size:12px;font-weight:850;color:#34415f}.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:12px 13px;background:#fbfcff;color:var(--ink);outline:none}
+.style-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.style-card{background:#f8faff;border:1px solid var(--line);border-radius:13px;padding:14px}
+.style-card.full{grid-column:1 / -1}
+.style-label{display:block;font-size:9px;font-weight:900;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);margin-bottom:5px}
+.style-val{font-size:12px;font-weight:700;color:var(--ink);line-height:1.55;word-break:break-word}
+.verify-box{background:#f8faff;border:1px solid var(--line);border-radius:14px;padding:15px;margin-top:12px}
+.verify-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.verify-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.verify-row input{flex:1;min-width:160px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;color:var(--ink);outline:none;font-size:12px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);background:#101b3d;color:white;padding:12px 17px;border-radius:11px;opacity:0;pointer-events:none;transition:.3s;z-index:120;font-size:11px;box-shadow:0 10px 30px #07112d40}.toast.show{opacity:1;transform:translate(-50%,0)}
+@keyframes pageIn{from{opacity:0;transform:translateY(13px);filter:blur(2px)}to{opacity:1;transform:none;filter:none}}@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}@keyframes fade{from{opacity:0}to{opacity:1}}
+@media(max-width:1100px){.app{grid-template-columns:225px minmax(0,1fr)}.stats{grid-template-columns:repeat(2,1fr)}.resource-grid{grid-template-columns:repeat(2,1fr)}.search-wrap input{width:170px}}
+@media(max-width:780px){.app{grid-template-columns:1fr}.sidebar{position:fixed;left:-270px;top:0;width:258px;transition:left .3s;box-shadow:15px 0 35px #07112d40}.sidebar.open{left:0}.mobile-menu{display:block}.topbar{padding:0 17px}.content{padding:23px 17px 40px}.search-wrap{display:none}.dashboard-grid,.two-col{grid-template-columns:1fr}}
+@media(max-width:540px){.welcome{align-items:flex-start;flex-direction:column}.welcome h1{font-size:22px}.stats{gap:9px}.stat-card{padding:12px}.stat-card strong{font-size:23px}.stat-card span{font-size:9px}.class-list{grid-template-columns:1fr}.resource-grid{grid-template-columns:1fr}.top-right{gap:7px}.top-right .icon-btn{display:none}.section-title{align-items:flex-start;flex-direction:column}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<div class="app" id="app">
+ <aside class="sidebar" id="sidebar">
+  <div class="side-brand"><span class="brand-mark">A</span><span>ACHIEVERS<small>TEACHER PORTAL</small></span></div>
+  <div class="nav-label">Workspace</div>
+  <nav class="side-nav" id="sideNav">
+   <button class="active" data-view="overview"><span class="nav-ico">⌂</span> Overview</button>
+   <button data-view="classes"><span class="nav-ico">▦</span> My classes</button>
+   <button data-view="timetable"><span class="nav-ico">🗓</span> Timetable</button>
+   <button data-view="students"><span class="nav-ico">♙</span> Students</button>
+   <button data-view="guides"><span class="nav-ico">▤</span> Study guides</button>
+   <button data-view="assignments"><span class="nav-ico">✓</span> Assignments</button>
+   <button data-view="attendance"><span class="nav-ico">◷</span> Attendance</button>
+   <button data-view="marks"><span class="nav-ico">★</span> Marks & results</button>
+   <button data-view="announcements"><span class="nav-ico">◉</span> Announcements</button>
+   <button data-view="mentorship"><span class="nav-ico">🤝</span> Mentorship</button>
+  </nav>
+  <div class="nav-label">Account</div>
+  <nav class="side-nav"><button data-view="settings"><span class="nav-ico">⚙</span> Settings</button></nav>
+  <div class="side-bottom">
+   <div class="help-card"><strong>Need assistance?</strong><p>Contact the school administrator for account or class support.</p><button data-view="announcements">View notices</button></div>
+   <div class="side-user"><div class="avatar" id="sideInitials">DT</div><div class="user-copy"><strong id="sideName">Demo Teacher</strong><span>Teacher account · Preview</span></div></div>
+  </div>
+ </aside>
+ <div class="main">
+  <header class="topbar">
+   <div class="top-left"><button class="mobile-menu" id="mobileMenu">☰</button><div class="crumb">Teacher workspace<strong id="pageName">Overview</strong></div></div>
+   <div class="top-right"><div class="search-wrap"><span>⌕</span><input id="globalSearch" placeholder="Search this workspace..."></div><button class="icon-btn" id="noticeBtn" aria-label="Announcements">♧<i class="notification-dot"></i></button><div class="top-avatar" id="topInitials">DT</div><button class="btn outline" id="logoutBtn" style="font-size:10px;padding:9px 11px">Sign out</button></div>
+  </header>
+  <main class="content">
+   <section class="page active" id="view-overview"></section>
+   <section class="page" id="view-classes"></section>
+   <section class="page" id="view-timetable"></section>
+   <section class="page" id="view-students"></section>
+   <section class="page" id="view-guides"></section>
+   <section class="page" id="view-assignments"></section>
+   <section class="page" id="view-attendance"></section>
+   <section class="page" id="view-marks"></section>
+   <section class="page" id="view-announcements"></section>
+   <section class="page" id="view-settings"></section>
+   <section class="page" id="view-mentorship"></section>
+  </main>
+ </div>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop"><div class="modal" id="modalBox"><button class="modal-close" id="modalClose">×</button><div id="modalContent"></div></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const SB_URL = 'https://fkyykkryoxyhrnhkrlup.supabase.co';
+const SB_ANON_KEY = 'sb_publishable_dC5HbS3bGCwN_eCqs1Xwsw_QegVXdZw';
+const sb = (window.supabase && typeof SB_URL === 'string' && SB_URL.startsWith('https://'))
+  ? window.supabase.createClient(SB_URL, SB_ANON_KEY)
+  : null;
+
+const STORAGE_KEY = 'achievers_teacher_dashboard_demo_v1';
+const SCHOOL_BRIDGE_KEY = 'achievers_academy_school_bridge_v1';
+const SB_BRIDGE_TABLE = 'school_bridge_state';
+const SB_BRIDGE_ROW_ID = 'achievers_academy_main';
+
+let applyingSchoolUpdate = false;
+let applyingRemoteBridge = false;
+
+const seed = {
+ teacher:{name:'Demo Teacher',email:'teacher@achievers.example'},
+ profile:{
+  submitted:false,
+  fullName:'Demo Teacher',
+  email:'teacher@achievers.example',
+  phone:'',
+  specialties:'',
+  teachingApproach:'',
+  lessonDelivery:'',
+  feedbackStyle:'',
+  supportStrategy:'',
+  sessionPace:'',
+  philosophy:'',
+  bioNotes:''
+ },
+ verification:{
+  email:'teacher@achievers.example',
+  phone:'',
+  emailCode:'',
+  emailSentTo:'',
+  emailVerified:false,
+  emailVerifiedAddress:'',
+  phoneCode:'',
+  phoneSentTo:'',
+  phoneVerified:false,
+  phoneVerifiedNumber:''
+ },
+ timetable:[
+  {id:'t1',day:'Monday',time:'14:30 – 15:30',classId:'c1',subject:'Mathematics',room:'Room 04',note:'Core concepts & worked examples'},
+  {id:'t2',day:'Tuesday',time:'15:00 – 16:00',classId:'c2',subject:'English',room:'Room 12',note:'Comprehension & writing workshop'},
+  {id:'t3',day:'Wednesday',time:'14:00 – 15:00',classId:'c3',subject:'Natural Sciences',room:'Lab 02',note:'Practical inquiry & revision'},
+  {id:'t4',day:'Thursday',time:'15:30 – 16:30',classId:'c1',subject:'Mathematics',room:'Room 04',note:'Past paper practice & Q&A'}
+ ],
+ classes:[
+  {id:'c1',name:'Grade 4A',subject:'Mathematics',room:'Room 04',students:3,color:'blue'},
+  {id:'c2',name:'Grade 6B',subject:'English',room:'Room 12',students:3,color:'cyan'},
+  {id:'c3',name:'Grade 8A',subject:'Natural Sciences',room:'Lab 02',students:2,color:'purple'}
+ ],
+ students:[
+  {id:'s1',name:'Learner 001',grade:'Grade 4',classId:'c1',email:'learner001@example.test'},
+  {id:'s2',name:'Learner 002',grade:'Grade 4',classId:'c1',email:'learner002@example.test'},
+  {id:'s3',name:'Learner 003',grade:'Grade 4',classId:'c1',email:'learner003@example.test'},
+  {id:'s4',name:'Learner 004',grade:'Grade 6',classId:'c2',email:'learner004@example.test'},
+  {id:'s5',name:'Learner 005',grade:'Grade 6',classId:'c2',email:'learner005@example.test'},
+  {id:'s6',name:'Learner 006',grade:'Grade 6',classId:'c2',email:'learner006@example.test'},
+  {id:'s7',name:'Learner 007',grade:'Grade 8',classId:'c3',email:'learner007@example.test'},
+  {id:'s8',name:'Learner 008',grade:'Grade 8',classId:'c3',email:'learner008@example.test'}
+ ],
+ guides:[
+  {id:'g1',title:'Fractions and Decimals',subject:'Mathematics',classId:'c1',fileName:'fractions-decimals.pdf',created:Date.now()-86400000},
+  {id:'g2',title:'Reading Comprehension',subject:'English',classId:'c2',fileName:'reading-comprehension.pdf',created:Date.now()-172800000},
+  {id:'g3',title:'Introduction to Cells',subject:'Natural Sciences',classId:'c3',fileName:'introduction-to-cells.pdf',created:Date.now()-259200000}
+ ],
+ assignments:[
+  {id:'a1',title:'Fractions practice',classId:'c1',subject:'Mathematics',due:'2026-12-20',status:'Active',created:Date.now()-86400000},
+  {id:'a2',title:'Reading response',classId:'c2',subject:'English',due:'2026-12-22',status:'Active',created:Date.now()-172800000},
+  {id:'a3',title:'Cell structure worksheet',classId:'c3',subject:'Natural Sciences',due:'2026-12-18',status:'Draft',created:Date.now()-259200000}
+ ],
+ announcements:[
+  {id:'n1',title:'Welcome to the teacher portal',body:'This is a demonstration announcement. Your school notices will appear here.',audience:'All my classes',created:Date.now()-3600000},
+  {id:'n2',title:'Assessment planning',body:'Remember to keep your class assessment dates up to date.',audience:'Teachers',created:Date.now()-86400000}
+ ],
+ attendance:{},marks:{}
+};
+
+let state = loadState(), currentView = 'overview', selectedAttendanceClass = 'c1', selectedMarkClass = 'c1', profileEditing = false;
+const $ = id => document.getElementById(id);
+
+function loadState(){
+ try{
+  const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY));
+  if(!parsed) return structuredClone(seed);
+  return {
+   ...structuredClone(seed),
+   ...parsed,
+   teacher:{...seed.teacher,...(parsed.teacher||{})},
+   profile:{...seed.profile,...(parsed.profile||{})},
+   verification:{...seed.verification,...(parsed.verification||{})},
+   timetable:Array.isArray(parsed.timetable)?parsed.timetable:structuredClone(seed.timetable)
+  };
+ }catch(e){ return JSON.parse(JSON.stringify(seed)); }
+}
+
+function readSchoolBridge(){
+ try{ return JSON.parse(localStorage.getItem(SCHOOL_BRIDGE_KEY) || 'null'); }
+ catch(e){ return null; }
+}
+
+function currentTeacherRecord(payload = readSchoolBridge()){
+ return payload?.admin?.teachers?.find(x => (x.email||'').toLowerCase() === (state.teacher.email||'').toLowerCase()) || null;
+}
+
+function applySchoolData(payload = readSchoolBridge()){
+ if(!payload?.admin) return;
+ applyingSchoolUpdate = true;
+ const admin = payload.admin, teacherRecord = currentTeacherRecord(payload);
+ if(teacherRecord){ state.teacher.name = teacherRecord.name; state.teacher.email = teacherRecord.email; }
+ const assigned = (admin.classes||[]).filter(c => teacherRecord && c.teacherId === teacherRecord.id);
+ const assignedIds = new Set(assigned.map(c => c.id));
+ state.classes = assigned.map(c => ({...c, students:(admin.students||[]).filter(s => s.classId === c.id).length, color:'blue'}));
+ state.students = (admin.students||[]).filter(s => assignedIds.has(s.classId));
+ state.guides = (admin.resources||[]).filter(r => !r.classId || assignedIds.has(r.classId)).map(r => ({...r}));
+ const schoolNotices = (admin.announcements||[]).filter(n => ['Everyone','Teachers','All my classes'].includes(n.audience));
+ const ownWork = payload.teacherWork?.[state.teacher.email] || {};
+ state.announcements = [...schoolNotices, ...(ownWork.announcements||[])];
+ state.assignments = ownWork.assignments || [];
+ state.attendance = ownWork.attendance || {};
+ state.marks = ownWork.marks || {};
+ if(Array.isArray(ownWork.timetable)) state.timetable = ownWork.timetable;
+ if(ownWork.profile) state.profile = {...seed.profile, ...ownWork.profile};
+ if(ownWork.verification) state.verification = {...seed.verification, ...ownWork.verification};
+ if(!state.classes.some(c => c.id === selectedAttendanceClass)) selectedAttendanceClass = state.classes[0]?.id || '';
+ if(!state.classes.some(c => c.id === selectedMarkClass)) selectedMarkClass = state.classes[0]?.id || '';
+ localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+ applyingSchoolUpdate = false;
+}
+
+async function pushBridgeToSupabase(payloadObj){
+ if(!sb || !payloadObj) return;
+ try{
+  const { error } = await sb
+   .from(SB_BRIDGE_TABLE)
+   .upsert({
+    id: SB_BRIDGE_ROW_ID,
+    payload: payloadObj,
+    updated_at: new Date().toISOString()
+   }, { onConflict: 'id' });
+  if(error) console.warn('Supabase bridge push error:', error.message);
+ }catch(err){
+  console.warn('Supabase bridge push exception:', err);
+ }
+}
+
+async function pullBridgeFromSupabase(){
+ if(!sb) return;
+ try{
+  const { data, error } = await sb
+   .from(SB_BRIDGE_TABLE)
+   .select('payload, updated_at')
+   .eq('id', SB_BRIDGE_ROW_ID)
+   .maybeSingle();
+  if(error || !data || !data.payload) return;
+  const localBridge = readSchoolBridge();
+  const remoteUpdated = data.payload.updatedAt || (data.updated_at ? Date.parse(data.updated_at) : 0);
+  const localUpdated = localBridge?.updatedAt || 0;
+  if(remoteUpdated > localUpdated || !localBridge){
+   applyingRemoteBridge = true;
+   localStorage.setItem(SCHOOL_BRIDGE_KEY, JSON.stringify(data.payload));
+   applySchoolData(data.payload);
+   if(state?.teacher?.name) setTeacher(state.teacher.name, state.teacher.email);
+   renderAll();
+  }
+ }catch(err){
+  console.warn('Supabase bridge pull exception:', err);
+ }finally{
+  applyingRemoteBridge = false;
+ }
+}
+
+function save(){
+ localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+ if(applyingSchoolUpdate) return;
+ const payload = readSchoolBridge() || {version:1, admin:{}, teacherWork:{}};
+ payload.teacherWork = payload.teacherWork || {};
+ payload.teacherWork[state.teacher.email] = {
+  teacherName:state.teacher.name,
+  updatedAt:Date.now(),
+  assignments:state.assignments,
+  attendance:state.attendance,
+  marks:state.marks,
+  students:state.students,
+  guides:state.guides,
+  timetable:state.timetable,
+  profile:state.profile,
+  verification:state.verification,
+  announcements:(state.announcements||[]).filter(n => !['Everyone','Teachers'].includes(n.audience))
+ };
+ payload.updatedAt = Date.now();
+ localStorage.setItem(SCHOOL_BRIDGE_KEY, JSON.stringify(payload));
+ if(!applyingRemoteBridge) pushBridgeToSupabase(payload);
+}
+
+window.addEventListener('storage', e => {
+ if(e.key === SCHOOL_BRIDGE_KEY && e.newValue){
+  try{
+   const parsed = JSON.parse(e.newValue);
+   applySchoolData(parsed);
+   setTeacher(state.teacher.name, state.teacher.email);
+   renderAll();
+   const rec = currentTeacherRecord(parsed);
+   if(rec && rec.status === 'Inactive'){
+    toast('Your teacher account has been deactivated by the administrator.');
+   }
+  }catch(err){
+   console.warn('Could not apply administrator update', err);
+  }
+ }
+});
+
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function id(prefix){return prefix+'_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,6)}
+function toast(msg){const t=$('toast');if(!t)return;t.textContent=msg;t.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove('show'),2800)}
+function className(classId){return state.classes.find(c=>c.id===classId)?.name||'Unassigned'}
+function studentsFor(classId){return state.students.filter(s=>s.classId===classId)}
+function dateKey(){return new Date().toISOString().slice(0,10)}
+function fmtDate(value){if(!value)return 'Not set';const d=new Date(value+'T00:00:00');return d.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})}
+
+function setTeacher(name,email){
+ state.teacher.name = name || 'Demo Teacher';
+ state.teacher.email = email || 'teacher@achievers.example';
+ if(state.verification && !state.verification.emailVerified && !state.verification.email){
+  state.verification.email = state.teacher.email;
+ }
+ save();
+ const initials = state.teacher.name.split(/\s+/).slice(0,2).map(s=>s[0]).join('').toUpperCase() || 'DT';
+ $('sideName').textContent = state.teacher.name;
+ $('sideInitials').textContent = initials;
+ $('topInitials').textContent = initials;
+}
+
+$('logoutBtn')?.addEventListener('click', () => toast('Signed out of workspace session.'));
+$('mobileMenu')?.addEventListener('click', () => $('sidebar')?.classList.toggle('open'));
+$('sideNav')?.addEventListener('click', e => { const b = e.target.closest('[data-view]'); if(b) navigate(b.dataset.view); });
+document.querySelectorAll('[data-view]').forEach(b => { if(b.closest('#sideNav')) return; b.addEventListener('click', () => navigate(b.dataset.view)); });
+if($('noticeBtn')) $('noticeBtn').onclick = () => navigate('announcements');
+
+function navigate(view){
+ currentView = view;
+ if(view !== 'settings') profileEditing = false;
+ if(view === 'mentorship') loadMentorshipRequests();
+ document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'view-'+view));
+ document.querySelectorAll('#sideNav button').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+ $('pageName').textContent = ({overview:'Overview',classes:'My classes',timetable:'Timetable',students:'Students',guides:'Study guides',assignments:'Assignments',attendance:'Attendance',marks:'Marks & results',announcements:'Announcements',settings:'Settings',mentorship:'Mentorship'})[view] || view;
+ $('sidebar')?.classList.remove('open');
+ renderView(view);
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function statCard(icon,value,label,trend=''){return `<div class="stat-card"><div class="stat-top"><div class="stat-icon">${icon}</div>${trend?`<span class="stat-trend">${trend}</span>`:''}</div><strong>${value}</strong><span>${label}</span></div>`}
+function classCard(c){return `<article class="class-card"><div class="class-color">${c.subject==='Mathematics'?'∑':c.subject==='English'?'Aa':'✦'}</div><h4>${esc(c.name)} · ${esc(c.subject)}</h4><p>${esc(c.room||'Room not set')} · ${studentsFor(c.id).length} learners</p><div class="class-footer"><span>Teacher workspace</span><button data-action="open-class" data-id="${c.id}">View class ↗</button></div></article>`}
+
+function overview(){
+ const totalAttendance = Object.values(state.attendance).flatMap(x => Object.values(x));
+ const present = totalAttendance.filter(v => v === 'Present').length;
+ const attendancePct = totalAttendance.length ? Math.round(present/totalAttendance.length*100) : '—';
+ return `
+ <div class="welcome"><div><h1>Good day, ${esc(state.teacher.name.split(' ')[0])} 👋</h1><p>Here is what's happening in your teaching workspace today.</p></div><div class="welcome-actions"><button class="btn outline" data-action="export">Export class list ↓</button><button class="btn primary" data-action="modal-assignment">＋ Create assignment</button></div></div>
+ <div class="stats">${statCard('▦',state.classes.length,'Assigned classes','Your classes')}${statCard('♙',state.students.length,'Learners in your classes','Enrolled')}${statCard('✓',state.assignments.length,'Assignments created','All statuses')}${statCard('◷',attendancePct==='—'?'—':attendancePct+'%','Recorded attendance','Based on saved records')}</div>
+ <div class="dashboard-grid"><div class="panel"><div class="panel-head"><div><h3>My classes</h3><p>Quick access to your assigned classes</p></div><button class="link-btn" data-view="classes">View all ↗</button></div><div class="class-list">${state.classes.slice(0,4).map(classCard).join('')||'<div class="empty">No classes assigned yet.</div>'}</div></div>
+ <div class="panel"><div class="panel-head"><div><h3>Recent activity</h3><p>Latest updates in your workspace</p></div><span class="pill blue">Recent</span></div><div class="activity-list"><div class="activity"><div class="activity-mark">▤</div><div><strong>${state.guides.length} study guides available</strong><p>Resources in your class library.</p><time>Library overview</time></div></div><div class="activity"><div class="activity-mark">✓</div><div><strong>${state.assignments.filter(a=>a.status==='Active').length} active assignments</strong><p>Tasks currently available to learners.</p><time>Assignments</time></div></div><div class="activity"><div class="activity-mark">◉</div><div><strong>${state.announcements.length} announcements</strong><p>Notices in your teaching workspace.</p><time>Announcements</time></div></div></div></div></div>
+ <div class="two-col"><div class="panel"><div class="panel-head"><div><h3>Upcoming assignments</h3><p>Keep track of the next due dates</p></div><button class="link-btn" data-view="assignments">View all ↗</button></div>${state.assignments.slice().sort((a,b)=>(a.due||'').localeCompare(b.due||'')).slice(0,4).map(a=>`<div class="task-row"><div class="task-copy"><strong>${esc(a.title)}</strong><span>${esc(className(a.classId))} · Due ${fmtDate(a.due)}</span></div><span class="pill ${a.status==='Active'?'green':'orange'}">${esc(a.status)}</span></div>`).join('')||'<div class="empty">No assignments yet.</div>'}</div>
+ <div class="panel"><div class="panel-head"><div><h3>Latest announcements</h3><p>Notices for your classes</p></div><button class="link-btn" data-view="announcements">View all ↗</button></div>${state.announcements.slice().sort((a,b)=>b.created-a.created).slice(0,3).map(n=>`<div class="task-row"><div class="task-copy"><strong>${esc(n.title)}</strong><span>${esc(n.audience)} · ${new Date(n.created).toLocaleDateString()}</span></div><span class="pill blue">Notice</span></div>`).join('')||'<div class="empty">No announcements yet.</div>'}</div></div>`;
+}
+
+function classesView(){return `<div class="section-title"><div><h2>My classes</h2><p>Manage the classes assigned to you.</p></div><div class="section-actions"><span class="pill blue">Classes assigned by administrator</span></div></div><div class="class-list">${state.classes.map(classCard).join('')||'<div class="empty">No classes have been added yet.</div>'}</div><div class="notice">In the connected school system, class assignments will be controlled by the school administrator.</div>`}
+function studentsView(){return `<div class="section-title"><div><h2>Students</h2><p>View and manage learners in your assigned classes.</p></div><button class="btn primary" data-action="modal-student">＋ Add student</button></div><div class="toolbar"><input id="studentSearch" placeholder="Search learner name or email..." oninput="filterTable('studentTable',this.value)"><select id="studentClassFilter" onchange="filterClassRows('studentTable',this.value)"><option value="all">All classes</option>${state.classes.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></div><div class="table-wrap"><table id="studentTable"><thead><tr><th>Learner</th><th>Grade</th><th>Class</th><th>Email</th><th>Action</th></tr></thead><tbody>${state.students.map(s=>`<tr data-class="${s.classId}"><td><strong>${esc(s.name)}</strong></td><td>${esc(s.grade)}</td><td>${esc(className(s.classId))}</td><td>${esc(s.email||'—')}</td><td><button class="table-action" data-action="edit-student" data-id="${s.id}">Edit</button> <button class="table-action" data-action="remove-student" data-id="${s.id}">Remove</button></td></tr>`).join('')}</tbody></table></div>`}
+function guidesView(){return `<div class="section-title"><div><h2>Study guides</h2><p>Upload and organise PDF learning resources for your classes.</p></div><button class="btn primary" data-action="modal-guide">＋ Upload guide</button></div><div class="resource-grid">${state.guides.map(g=>`<article class="resource-card"><div class="resource-icon">PDF</div><h4>${esc(g.title)}</h4><p>${esc(g.subject)} · ${esc(className(g.classId))}</p><span class="resource-meta">${esc(g.fileName||'PDF resource')} · ${new Date(g.created).toLocaleDateString()}</span><br><button data-action="delete-guide" data-id="${g.id}">Remove guide</button></article>`).join('')||'<div class="empty">No study guides uploaded yet.</div>'}</div>`}
+function assignmentsView(){return `<div class="section-title"><div><h2>Assignments</h2><p>Create work for a class and keep track of due dates.</p></div><button class="btn primary" data-action="modal-assignment">＋ Create assignment</button></div><div class="table-wrap"><table><thead><tr><th>Assignment</th><th>Class</th><th>Subject</th><th>Due date</th><th>Status</th><th>Action</th></tr></thead><tbody>${state.assignments.map(a=>`<tr><td><strong>${esc(a.title)}</strong></td><td>${esc(className(a.classId))}</td><td>${esc(a.subject)}</td><td>${fmtDate(a.due)}</td><td><span class="pill ${a.status==='Active'?'green':'orange'}">${esc(a.status)}</span></td><td><button class="table-action" data-action="toggle-assignment" data-id="${a.id}">${a.status==='Active'?'Set draft':'Publish'}</button> <button class="table-action" data-action="delete-assignment" data-id="${a.id}">Delete</button></td></tr>`).join('')||'<tr><td colspan="6">No assignments created yet.</td></tr>'}</tbody></table></div>`}
+function attendanceView(){const cls=state.classes.find(c=>c.id===selectedAttendanceClass)||state.classes[0];if(!cls)return `<div class="empty">Create or receive a class before taking attendance.</div>`;const date=dateKey(),key=cls.id+'_'+date,records=state.attendance[key]||{};const learners=studentsFor(cls.id);return `<div class="section-title"><div><h2>Attendance</h2><p>Record daily attendance for your learners.</p></div><div class="section-actions"><button class="btn primary" data-action="save-attendance">Save attendance</button></div></div><div class="toolbar"><select id="attendanceClass" onchange="selectedAttendanceClass=this.value;renderView('attendance')">${state.classes.map(c=>`<option value="${c.id}" ${c.id===cls.id?'selected':''}>${esc(c.name)} · ${esc(c.subject)}</option>`).join('')}</select><input type="date" id="attendanceDate" value="${date}" disabled><span class="pill blue">Today's register</span></div><div class="attendance-summary"><span>Present: <b id="presentCount">${learners.filter(s=>(records[s.id]||'Present')==='Present').length}</b></span><span>Absent: <b id="absentCount">${learners.filter(s=>(records[s.id])==='Absent').length}</b></span><span>Late: <b id="lateCount">${learners.filter(s=>(records[s.id])==='Late').length}</b></span></div><div class="table-wrap"><table><thead><tr><th>Learner</th><th>Grade</th><th>Attendance status</th></tr></thead><tbody>${learners.map(s=>`<tr><td><strong>${esc(s.name)}</strong></td><td>${esc(s.grade)}</td><td><select class="status-select attendance-status" data-student="${s.id}" onchange="updateAttendanceCounts()"><option ${(!records[s.id]||records[s.id]==='Present')?'selected':''}>Present</option><option ${records[s.id]==='Absent'?'selected':''}>Absent</option><option ${records[s.id]==='Late'?'selected':''}>Late</option></select></td></tr>`).join('')||'<tr><td colspan="3">No learners in this class.</td></tr>'}</tbody></table></div>`}
+function updateAttendanceCounts(){const vals=[...document.querySelectorAll('.attendance-status')].map(e=>e.value);$('presentCount').textContent=vals.filter(x=>x==='Present').length;$('absentCount').textContent=vals.filter(x=>x==='Absent').length;$('lateCount').textContent=vals.filter(x=>x==='Late').length}
+function marksView(){const cls=state.classes.find(c=>c.id===selectedMarkClass)||state.classes[0];if(!cls)return '<div class="empty">Create or receive a class before recording marks.</div>';const learners=studentsFor(cls.id);const vals=state.marks[cls.id]||{};return `<div class="section-title"><div><h2>Marks & results</h2><p>Record a score for each learner in a class.</p></div><button class="btn primary" data-action="save-marks">Save marks</button></div><div class="toolbar"><select id="marksClass" onchange="selectedMarkClass=this.value;renderView('marks')">${state.classes.map(c=>`<option value="${c.id}" ${c.id===cls.id?'selected':''}>${esc(c.name)} · ${esc(c.subject)}</option>`).join('')}</select><input id="assessmentName" placeholder="Assessment name" value="Class assessment" style="max-width:240px"></div><div class="table-wrap"><table><thead><tr><th>Learner</th><th>Grade</th><th>Mark (%)</th><th>Performance</th></tr></thead><tbody>${learners.map(s=>{const mark=vals[s.id]??'';return `<tr><td><strong>${esc(s.name)}</strong></td><td>${esc(s.grade)}</td><td><input type="number" min="0" max="100" class="mark-input" data-student="${s.id}" value="${esc(mark)}" placeholder="0–100" style="width:90px;padding:7px;border:1px solid #dce5f7;border-radius:8px"></td><td>${mark===''?'Not marked':Number(mark)>=50?'<span class="pill green">Satisfactory</span>':'<span class="pill orange">Needs support</span>'}</td></tr>`}).join('')||'<tr><td colspan="4">No learners in this class.</td></tr>'}</tbody></table></div>`}
+function announcementsView(){return `<div class="section-title"><div><h2>Announcements</h2><p>Share important information with your classes.</p></div><button class="btn primary" data-action="modal-announcement">＋ New announcement</button></div><div class="two-col" style="margin-top:0">${state.announcements.slice().sort((a,b)=>b.created-a.created).map(n=>`<article class="panel"><div class="panel-head"><span class="pill blue">${esc(n.audience)}</span><span style="font-size:9px;color:#8a98b2">${new Date(n.created).toLocaleDateString()}</span></div><h3 style="font-size:14px;margin:0 0 8px">${esc(n.title)}</h3><p style="font-size:11px;line-height:1.7;color:var(--muted);margin:0">${esc(n.body)}</p><div style="text-align:right;margin-top:12px"><button class="table-action" data-action="delete-announcement" data-id="${n.id}">Delete</button></div></article>`).join('')||'<div class="empty">No announcements posted yet.</div>'}</div>`}
+function timetableView(){
+ const rows = state.timetable || [];
+ return `<div class="section-title"><div><h2>Timetable 🗓️</h2><p>Your weekly teaching schedule across classes and subjects.</p></div><div class="section-actions"><button class="btn primary" data-action="modal-timetable">＋ Add timetable slot</button></div></div>
+ <div class="toolbar"><input id="timetableSearch" placeholder="Search day, subject, or room..." oninput="filterTable('timetableTable',this.value)"><select id="timetableDayFilter" onchange="filterTimetableDay(this.value)"><option value="all">All days</option><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select></div>
+ <div class="table-wrap"><table id="timetableTable"><thead><tr><th>Day</th><th>Time</th><th>Class</th><th>Subject</th><th>Room / Format</th><th>Session focus</th><th>Action</th></tr></thead><tbody>${rows.map(r=>`<tr data-day="${esc(r.day)}"><td><strong>${esc(r.day)}</strong></td><td>${esc(r.time)}</td><td>${esc(r.classId?className(r.classId):r.classLabel||'General')}</td><td>${esc(r.subject)}</td><td>${esc(r.room||'—')}</td><td>${esc(r.note||'—')}</td><td><button class="table-action" data-action="delete-timetable" data-id="${r.id}">Remove</button></td></tr>`).join('')||'<tr><td colspan="7">No timetable slots added yet.</td></tr>'}</tbody></table></div>`;
+}
+function filterTimetableDay(val){
+ document.querySelectorAll('#timetableTable tbody tr').forEach(tr=>{
+  const d = tr.dataset.day;
+  if(!d) return;
+  tr.style.display = (val==='all' || d===val) ? '' : 'none';
+ });
+}
+
+function mentorshipView(){
+ return `<div class="section-title"><div><h2>Mentorship requests</h2><p>Student mentorship applications from Supabase.</p></div><button class="btn soft" type="button" onclick="loadMentorshipRequests()">Refresh</button></div><div id="mentorshipList"><div class="empty">Loading mentorship requests...</div></div>`;
+}
+
+async function loadMentorshipRequests(){
+ const box = $('mentorshipList');
+ if(!box) return;
+ if(!sb){
+  box.innerHTML = '<div class="empty"><strong>Supabase not configured</strong>Add your project URL and anon key to sync requests.</div>';
+  return;
+ }
+ const {data,error} = await sb.from('mentorship_requests').select('*').order('created_at',{ascending:false});
+ if(error){ box.innerHTML = `<div class="empty"><strong>Could not load requests</strong>${esc(error.message)}</div>`; return; }
+ if(!data || !data.length){ box.innerHTML = `<div class="empty"><strong>No mentorship requests yet</strong>Submitted student requests will appear here.</div>`; return; }
+ box.innerHTML = data.map(r => `<article class="panel" style="margin-bottom:12px"><div class="panel-head"><div><h3>${esc(r.student_name)} · ${esc(r.subject)}</h3><p>${esc(r.grade||'')} · Mentor: ${esc(r.teacher_name||'')}</p></div><span class="pill blue">${esc(r.status||'Application Submitted')}</span></div><div class="style-grid"><div class="style-card"><span class="style-label">Current mark</span><div class="style-val">${esc(r.current_mark||'—')}</div></div><div class="style-card"><span class="style-label">Format & schedule</span><div class="style-val">${esc(r.session_format||'—')} · ${esc(r.schedule||'—')} (${esc(r.frequency||'—')})</div></div><div class="style-card"><span class="style-label">Goal & learning style</span><div class="style-val">${esc(r.goal||'—')} · ${esc(r.learning_style||'—')}</div></div><div class="style-card"><span class="style-label">Topics & notes</span><div class="style-val">${esc(r.topics||'—')}${r.notes?' — '+esc(r.notes):''}</div></div></div></article>`).join('');
+}
+
+function styleCard(label,value,full=false){
+ const display = value ? esc(value) : '<span style="color:var(--muted);font-weight:500">Not answered</span>';
+ return `<div class="style-card${full?' full':''}"><span class="style-label">${esc(label)}</span><div class="style-val">${display}</div></div>`;
+}
+
+function profileSectionInSettings(){
+ const p = state.profile || {};
+ const nameVal = p.fullName || state.teacher.name || 'Demo Teacher';
+ const emailVal = p.email || state.teacher.email || '';
+ const initials = nameVal.split(/\s+/).slice(0,2).map(s=>s[0]).join('').toUpperCase() || 'DT';
+
+ if(p.submitted && !profileEditing){
+  return `<div class="panel">
+   <div class="profile-top">
+    <div class="profile-identity">
+     <div class="profile-big-avatar">${esc(initials)}</div>
+     <div>
+      <h3 style="margin:0 0 4px;font-size:16px">${esc(nameVal)} — Teaching Style Profile</h3>
+      <div style="font-size:11px;color:var(--muted)">${esc(emailVal)}${p.phone?' · '+esc(p.phone):''}</div>
+     </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+     <span class="pill green">✓ Profile Submitted</span>
+     <button class="btn primary" type="button" data-action="edit-teacher-profile" style="font-size:11px;padding:8px 13px">✏️ Edit profile</button>
+    </div>
+   </div>
+   <div class="style-grid">
+    ${styleCard('Subjects & Grades Taught',p.specialties)}
+    ${styleCard('Primary Teaching Approach',p.teachingApproach)}
+    ${styleCard('How You Deliver Lessons',p.lessonDelivery)}
+    ${styleCard('Feedback & Marking Style',p.feedbackStyle)}
+    ${styleCard('Supporting Struggling Learners',p.supportStrategy)}
+    ${styleCard('Class & Session Pace',p.sessionPace)}
+    ${styleCard('Teaching Philosophy & Strengths',p.philosophy,true)}
+    ${styleCard('Additional Notes',p.bioNotes,true)}
+   </div>
+  </div>`;
+ }
+
+ return `<div class="panel">
+  <div class="panel-head"><div><h3>Teacher Profile & Teaching Style</h3><p>Answer questions about your teaching style and submit your profile.</p></div></div>
+  <form id="teacherProfileForm" onsubmit="event.preventDefault();submitTeacherProfile()">
+   <div class="form-grid-3">
+    <div class="field"><label for="tpFullName">Full name *</label><input id="tpFullName" required value="${esc(nameVal)}"></div>
+    <div class="field"><label for="tpEmail">Email address *</label><input id="tpEmail" type="email" required value="${esc(emailVal)}"></div>
+    <div class="field"><label for="tpPhone">Phone / contact (optional)</label><input id="tpPhone" value="${esc(p.phone||'')}"></div>
+   </div>
+   <div class="form-grid-2">
+    <div class="field"><label for="tpSpecialties">1. Which subjects and grades do you teach best? *</label><input id="tpSpecialties" required value="${esc(p.specialties||'')}"></div>
+    <div class="field"><label for="tpApproach">2. What is your main teaching style? *</label>
+     <select id="tpApproach" required>
+      <option value="">Select teaching style</option>
+      ${['Interactive & discussion-led','Step-by-step structured guidance','Practice & exam-focused','Visual & real-world examples','Collaborative & student-centered'].map(opt=>`<option ${p.teachingApproach===opt?'selected':''}>${opt}</option>`).join('')}
+     </select>
+    </div>
+   </div>
+   <div class="form-grid-2">
+    <div class="field"><label for="tpDelivery">3. How do you explain new topics in class? *</label>
+     <select id="tpDelivery" required>
+      <option value="">Select lesson delivery style</option>
+      ${['Worked examples first, then guided practice','Start with big-picture concepts & diagrams','Inquiry & questioning before explaining','Short chunks with frequent check-ins'].map(opt=>`<option ${p.lessonDelivery===opt?'selected':''}>${opt}</option>`).join('')}
+     </select>
+    </div>
+    <div class="field"><label for="tpFeedback">4. How do you give feedback on assignments and tests? *</label>
+     <select id="tpFeedback" required>
+      <option value="">Select feedback style</option>
+      ${['Detailed step-by-step corrections','Encouraging notes + next steps','Live walkthrough of common mistakes','Quick rubric & target score goals'].map(opt=>`<option ${p.feedbackStyle===opt?'selected':''}>${opt}</option>`).join('')}
+     </select>
+    </div>
+   </div>
+   <div class="form-grid-2">
+    <div class="field"><label for="tpSupport">5. How do you support learners who fall behind? *</label>
+     <select id="tpSupport" required>
+      <option value="">Select support approach</option>
+      <option ${p.supportStrategy==='Break topics back to basics and rebuild confidence'?'selected':''}>Break topics back to basics and rebuild confidence</option>
+      <option ${p.supportStrategy==='Extra targeted practice worksheets'?'selected':''}>Extra targeted practice worksheets</option>
+      <option ${p.supportStrategy==='One-on-one check-ins and clear study plans'?'selected':''}>One-on-one check-ins and clear study plans</option>
+      <option ${p.supportStrategy==='Pair peer support and gradual scaffolding'?'selected':''}>Pair peer support and gradual scaffolding</option>
+     </select>
+    </div>
+    <div class="field"><label for="tpPace">6. What lesson pace suits you best? *</label>
+     <select id="tpPace" required>
+      <option value="">Select preferred pace</option>
+      <option ${p.sessionPace==='Steady & thorough (no learner rushed)'?'selected':''}>Steady & thorough (no learner rushed)</option>
+      <option ${p.sessionPace==='Brisk & exam-paced'?'selected':''}>Brisk & exam-paced</option>
+      <option ${p.sessionPace==='Adaptive to class understanding'?'selected':''}>Adaptive to class understanding</option>
+     </select>
+    </div>
+   </div>
+   <div class="field"><label for="tpPhilosophy">7. What matters most to you in your teaching? *</label><textarea id="tpPhilosophy" rows="3" required>${esc(p.philosophy||'')}</textarea></div>
+   <div class="field"><label for="tpNotes">8. Any additional notes for learners or staff (optional)</label><input id="tpNotes" value="${esc(p.bioNotes||'')}"></div>
+   <div class="modal-actions">
+    <button class="btn primary" type="submit">Submit profile ✓</button>
+    ${p.submitted?'<button class="btn outline" type="button" data-action="cancel-edit-profile">Cancel</button>':''}
+   </div>
+  </form>
+ </div>`;
+}
+
+function submitTeacherProfile(){
+ const fullName = $('tpFullName').value.trim();
+ const email = $('tpEmail').value.trim();
+ if(!fullName || !email){ toast('Please enter your name and email address.'); return; }
+ state.profile = {
+  submitted:true, fullName, email,
+  phone:$('tpPhone').value.trim(),
+  specialties:$('tpSpecialties').value.trim(),
+  teachingApproach:$('tpApproach').value,
+  lessonDelivery:$('tpDelivery').value,
+  feedbackStyle:$('tpFeedback').value,
+  supportStrategy:$('tpSupport').value,
+  sessionPace:$('tpPace').value,
+  philosophy:$('tpPhilosophy').value.trim(),
+  bioNotes:$('tpNotes').value.trim()
+ };
+ profileEditing = false;
+ setTeacher(fullName, email);
+ renderView('settings');
+ toast('Teacher profile submitted.');
+}
+
+function verifyEmailAndPhoneSection(){
+ const v = state.verification || {};
+ const emailVal = v.email || state.profile?.email || state.teacher.email || '';
+ const phoneVal = v.phone || state.profile?.phone || '';
+ return `<div class="panel" style="margin-top:16px">
+  <div class="panel-head"><div><h3>Verify your email and phone number</h3><p>Confirm your email address and phone number for your teacher account.</p></div><span class="pill ${(v.emailVerified&&v.phoneVerified)?'green':'orange'}">${(v.emailVerified&&v.phoneVerified)?'Both verified':'Verification pending'}</span></div>
+  <div class="verify-box">
+   <div class="verify-head"><strong style="font-size:12px">Email verification</strong><span class="pill ${v.emailVerified?'green':'orange'}">${v.emailVerified?'Verified':'Unverified'}</span></div>
+   <div class="verify-row"><input id="verifyEmailInput" type="email" value="${esc(emailVal)}"><button class="btn soft" type="button" data-action="send-email-code" style="font-size:11px;padding:9px 13px">Send code</button></div>
+   ${!v.emailVerified?`<div class="verify-row"><input id="verifyEmailCodeInput" maxlength="6" placeholder="Enter 6-digit email code"><button class="btn primary" type="button" data-action="confirm-email-code" style="font-size:11px;padding:9px 13px">Verify email</button></div>`:`<div style="font-size:11px;color:var(--green);font-weight:700;margin-top:6px">✓ Verified email: ${esc(v.emailVerifiedAddress||emailVal)}</div>`}
+  </div>
+  <div class="verify-box">
+   <div class="verify-head"><strong style="font-size:12px">Phone number verification</strong><span class="pill ${v.phoneVerified?'green':'orange'}">${v.phoneVerified?'Verified':'Unverified'}</span></div>
+   <div class="verify-row"><input id="verifyPhoneInput" type="tel" value="${esc(phoneVal)}"><button class="btn soft" type="button" data-action="send-phone-code" style="font-size:11px;padding:9px 13px">Send code</button></div>
+   ${!v.phoneVerified?`<div class="verify-row"><input id="verifyPhoneCodeInput" maxlength="6" placeholder="Enter 6-digit SMS code"><button class="btn primary" type="button" data-action="confirm-phone-code" style="font-size:11px;padding:9px 13px">Verify phone</button></div>`:`<div style="font-size:11px;color:var(--green);font-weight:700;margin-top:6px">✓ Verified phone: ${esc(v.phoneVerifiedNumber||phoneVal)}</div>`}
+  </div>
+ </div>`;
+}
+
+function sendVerificationCode(kind){
+ state.verification = state.verification || {};
+ const code = String(Math.floor(100000+Math.random()*900000));
+ if(kind === 'email'){
+  const email = ($('verifyEmailInput')?.value||'').trim();
+  if(!email || !email.includes('@')){ toast('Enter a valid email address first.'); return; }
+  state.verification.email = email; state.verification.emailCode = code; state.verification.emailSentTo = email; state.verification.emailVerified = false;
+ }else{
+  const phone = ($('verifyPhoneInput')?.value||'').trim();
+  if(!phone){ toast('Enter a phone number first.'); return; }
+  state.verification.phone = phone; state.verification.phoneCode = code; state.verification.phoneSentTo = phone; state.verification.phoneVerified = false;
+ }
+ save(); renderView('settings'); toast('Verification code sent: ' + code);
+}
+
+function confirmVerificationCode(kind){
+ state.verification = state.verification || {};
+ if(kind === 'email'){
+  const entered = ($('verifyEmailCodeInput')?.value||'').trim();
+  if(!entered || entered !== state.verification.emailCode){ toast('Invalid email verification code.'); return; }
+  state.verification.emailVerified = true; state.verification.emailVerifiedAddress = state.verification.email; state.teacher.email = state.verification.email;
+ }else{
+  const entered = ($('verifyPhoneCodeInput')?.value||'').trim();
+  if(!entered || entered !== state.verification.phoneCode){ toast('Invalid phone verification code.'); return; }
+  state.verification.phoneVerified = true; state.verification.phoneVerifiedNumber = state.verification.phone;
+ }
+ save(); renderView('settings'); toast('Verification confirmed.');
+}
+
+function settingsView(){return `<div class="section-title"><div><h2>Settings</h2><p>Manage your teaching style profile and verify your email and phone number.</p></div></div>${profileSectionInSettings()}${verifyEmailAndPhoneSection()}`}
+function renderView(view){const el=$('view-'+view);if(!el)return;const renderers={overview,classes:classesView,timetable:timetableView,students:studentsView,guides:guidesView,assignments:assignmentsView,attendance:attendanceView,marks:marksView,announcements:announcementsView,settings:settingsView,mentorship:mentorshipView};el.innerHTML=renderers[view]();}
+function renderAll(){setTeacher(state.teacher.name,state.teacher.email);renderView(currentView)}
+
+document.addEventListener('click',e=>{
+ const nav=e.target.closest('[data-view]');
+ if(nav&&!nav.closest('#sideNav')){navigate(nav.dataset.view);return;}
+ const btn=e.target.closest('[data-action]');
+ if(!btn)return;
+ const action=btn.dataset.action,idv=btn.dataset.id;
+ if(action==='modal-student')openModal('student');
+ if(action==='modal-guide')openModal('guide');
+ if(action==='modal-assignment')openModal('assignment');
+ if(action==='modal-announcement')openModal('announcement');
+ if(action==='modal-timetable')openModal('timetable');
+ if(action==='open-class'){navigate('students');setTimeout(()=>{const f=$('studentClassFilter');if(f){f.value=idv;filterClassRows('studentTable',idv)}},50)}
+ if(action==='remove-student'){if(confirm('Remove this learner from your class list?')){state.students=state.students.filter(s=>s.id!==idv);save();renderView('students');toast('Learner removed.')}}
+ if(action==='edit-student')openModal('student',idv);
+ if(action==='delete-guide'){state.guides=state.guides.filter(g=>g.id!==idv);save();renderView('guides');toast('Study guide removed.')}
+ if(action==='delete-timetable'){state.timetable=(state.timetable||[]).filter(t=>t.id!==idv);save();renderView('timetable');toast('Timetable slot removed.')}
+ if(action==='edit-teacher-profile'){profileEditing=true;renderView('settings')}
+ if(action==='cancel-edit-profile'){profileEditing=false;renderView('settings')}
+ if(action==='send-email-code')sendVerificationCode('email');
+ if(action==='confirm-email-code')confirmVerificationCode('email');
+ if(action==='send-phone-code')sendVerificationCode('phone');
+ if(action==='confirm-phone-code')confirmVerificationCode('phone');
+ if(action==='toggle-assignment'){const a=state.assignments.find(x=>x.id===idv);if(a){a.status=a.status==='Active'?'Draft':'Active';save();renderView('assignments');toast('Assignment status updated.')}}
+ if(action==='delete-assignment'){if(confirm('Delete this assignment?')){state.assignments=state.assignments.filter(a=>a.id!==idv);save();renderView('assignments')}}
+ if(action==='delete-announcement'){state.announcements=state.announcements.filter(n=>n.id!==idv);save();renderView('announcements')}
+ if(action==='save-attendance')saveAttendance();
+ if(action==='save-marks')saveMarks();
+ if(action==='export')exportStudents();
+});
+
+function openModal(type,editId=null){
+ const existing=editId?state.students.find(s=>s.id===editId):null;
+ let heading='',description='',form='';
+ const classOptions=state.classes.map(c=>`<option value="${c.id}" ${existing?.classId===c.id?'selected':''}>${esc(c.name)} – ${esc(c.subject)}</option>`).join('');
+ if(type==='student'){heading=existing?'Edit learner':'Add a learner';description='Add a learner to one of your classes.';form=`<div class="field"><label>Learner name *</label><input name="name" required value="${esc(existing?.name||'')}"></div><div class="field"><label>Grade *</label><select name="grade" required>${Array.from({length:12},(_,i)=>`<option ${existing?.grade==='Grade '+(i+1)?'selected':''}>Grade ${i+1}</option>`).join('')}</select></div><div class="field"><label>Class *</label><select name="classId" required>${classOptions}</select></div><div class="field"><label>Email (optional)</label><input name="email" type="email" value="${esc(existing?.email||'')}"></div>`}
+ if(type==='guide'){heading='Upload a study guide';description='Add a guide entry and choose which class should receive it.';form=`<div class="field"><label>Guide title *</label><input name="title" required></div><div class="field"><label>Subject *</label><input name="subject" required></div><div class="field"><label>Class *</label><select name="classId" required>${classOptions}</select></div><div class="field"><label>PDF file *</label><input name="file" type="file" accept=".pdf,application/pdf" required></div>`}
+ if(type==='assignment'){heading='Create an assignment';description='Set an assignment for one of your classes.';form=`<div class="field"><label>Assignment title *</label><input name="title" required></div><div class="field"><label>Class *</label><select name="classId" required>${classOptions}</select></div><div class="field"><label>Subject *</label><input name="subject" required></div><div class="field"><label>Due date *</label><input name="due" type="date" required></div><div class="field"><label>Status</label><select name="status"><option>Active</option><option>Draft</option></select></div>`}
+ if(type==='announcement'){heading='New announcement';description='Share a notice with your learners or teaching team.';form=`<div class="field"><label>Announcement title *</label><input name="title" required></div><div class="field"><label>Message *</label><textarea name="body" rows="4" required></textarea></div><div class="field"><label>Audience</label><select name="audience"><option>All my classes</option>${state.classes.map(c=>`<option>${esc(c.name)}</option>`).join('')}<option>Teachers</option></select></div>`}
+ if(type==='timetable'){heading='Add timetable slot';description='Schedule a teaching slot on your weekly timetable.';form=`<div class="field"><label>Day *</label><select name="day" required><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select></div><div class="field"><label>Time *</label><input name="time" required placeholder="e.g. 15:00 – 16:00"></div><div class="field"><label>Class *</label><select name="classId" required>${classOptions}</select></div><div class="field"><label>Subject *</label><input name="subject" required></div><div class="field"><label>Room / format</label><input name="room"></div><div class="field"><label>Session focus (optional)</label><input name="note"></div>`}
+ $('modalContent').innerHTML=`<h3>${heading}</h3><p>${description}</p><form id="dynamicForm">${form}<div class="modal-actions"><button class="btn primary" type="submit">${existing?'Save changes':'Save'}</button><button class="btn outline" type="button" id="cancelModal">Cancel</button></div></form>`;
+ $('modalBackdrop').classList.add('show');
+ $('cancelModal').onclick = closeModal;
+ $('dynamicForm').onsubmit = e => {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  if(type==='student'){const item={name:fd.get('name').trim(),grade:fd.get('grade'),classId:fd.get('classId'),email:fd.get('email').trim()};if(existing)Object.assign(existing,item);else state.students.push({id:id('s'),...item});save();closeModal();renderView(currentView);toast('Saved.');}
+  if(type==='guide'){const file=fd.get('file');if(!file||!file.name.toLowerCase().endsWith('.pdf')){toast('Please choose a PDF file.');return;}state.guides.push({id:id('g'),title:fd.get('title').trim(),subject:fd.get('subject').trim(),classId:fd.get('classId'),fileName:file.name,created:Date.now()});save();closeModal();renderView('guides');toast('Study guide added.');}
+  if(type==='assignment'){state.assignments.push({id:id('a'),title:fd.get('title').trim(),classId:fd.get('classId'),subject:fd.get('subject').trim(),due:fd.get('due'),status:fd.get('status'),created:Date.now()});save();closeModal();renderView('assignments');toast('Assignment created.');}
+  if(type==='announcement'){state.announcements.push({id:id('n'),title:fd.get('title').trim(),body:fd.get('body').trim(),audience:fd.get('audience'),created:Date.now()});save();closeModal();renderView('announcements');toast('Announcement published.');}
+  if(type==='timetable'){state.timetable=state.timetable||[];state.timetable.push({id:id('t'),day:fd.get('day'),time:fd.get('time').trim(),classId:fd.get('classId'),subject:fd.get('subject').trim(),room:fd.get('room').trim(),note:fd.get('note').trim()});save();closeModal();renderView('timetable');toast('Timetable slot added.');}
+ };
+}
+function closeModal(){$('modalBackdrop').classList.remove('show')}
+$('modalClose').onclick = closeModal;
+$('modalBackdrop').addEventListener('click', e => { if(e.target === $('modalBackdrop')) closeModal(); });
+
+function saveAttendance(){const cls=$('attendanceClass')?.value||selectedAttendanceClass;if(!cls)return;const key=cls+'_'+dateKey(),obj={};document.querySelectorAll('.attendance-status').forEach(el=>obj[el.dataset.student]=el.value);state.attendance[key]=obj;save();renderView('attendance');toast('Attendance saved.')}
+function saveMarks(){const cls=$('marksClass')?.value||selectedMarkClass,vals={};let invalid=false;document.querySelectorAll('.mark-input').forEach(el=>{if(el.value==='')return;const n=Number(el.value);if(!Number.isFinite(n)||n<0||n>100)invalid=true;else vals[el.dataset.student]=n});if(invalid){toast('Marks must be between 0 and 100.');return;}state.marks[cls]=vals;save();renderView('marks');toast('Marks saved.')}
+function filterTable(tableId,q){const term=q.toLowerCase();document.querySelectorAll('#'+tableId+' tbody tr').forEach(tr=>tr.style.display=tr.textContent.toLowerCase().includes(term)?'':'none')}
+function filterClassRows(tableId,value){document.querySelectorAll('#'+tableId+' tbody tr').forEach(tr=>tr.style.display=value==='all'||tr.dataset.class===value?'':'none')}
+function exportStudents(){if(!state.students.length){toast('No learner records to export.');return;}const rows=[['Learner','Grade','Class','Email'],...state.students.map(s=>[s.name,s.grade,className(s.classId),s.email||''])];const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='achievers-teacher-class-list.csv';a.click();URL.revokeObjectURL(a.href)}
+$('globalSearch')?.addEventListener('keydown',e=>{if(e.key==='Enter'){const term=e.target.value.trim();navigate('students');setTimeout(()=>{const s=$('studentSearch');if(s){s.value=term;filterTable('studentTable',term)}},40)}});
+
+applySchoolData();
+renderAll();
+pullBridgeFromSupabase();
+
+setInterval(() => {
+ pullBridgeFromSupabase();
+ if(currentView === 'mentorship') loadMentorshipRequests();
+}, 12000);
+</script>
+</body>
+</html>
+```[cite: 2, 4]
