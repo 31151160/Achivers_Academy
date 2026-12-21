@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101b3d">
+<title>Achievers Academy | Administrator Dashboard</title>
+<style>
+:root{--navy:#101b3d;--navy2:#172b5e;--blue:#315eea;--blue2:#2446b7;--cyan:#55d6d0;--ink:#17213b;--muted:#69748e;--paper:#eef3ff;--line:#e3eaf8;--white:#fff;--green:#15966b;--orange:#df8b26;--red:#d94a5a}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}
+.hidden{display:none!important}.btn{border:0;border-radius:11px;padding:11px 16px;font-weight:800;transition:transform .2s,box-shadow .2s}.btn:hover{transform:translateY(-2px);box-shadow:0 9px 22px #243d8522}.primary{background:var(--blue);color:white}.outline{background:white;color:var(--navy);border:1px solid var(--line)}.soft{background:#edf2ff;color:var(--blue)}.danger{background:#fff0f1;color:var(--red)}.success{background:#e8f8f1;color:var(--green)}
+/* Admin shell */
+.app{min-height:100vh;display:grid;grid-template-columns:260px minmax(0,1fr)}.sidebar{background:linear-gradient(180deg,#101b3d,#142656 70%,#172f70);color:white;padding:22px 15px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;z-index:30}
+.side-brand{display:flex;align-items:center;gap:10px;padding:0 10px 23px;font-weight:900;letter-spacing:.2px}.side-brand small{display:block;color:#9fafe0;font-size:9px;letter-spacing:1.5px;margin-top:3px}.brand-mark{width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,var(--blue),#7b8cff);display:grid;place-items:center;box-shadow:0 8px 20px #315eea44}
+.nav-label{font-size:9px;text-transform:uppercase;letter-spacing:1.5px;color:#8295ca;font-weight:900;padding:13px 12px 8px}.side-nav{display:grid;gap:5px}.side-nav button{display:flex;align-items:center;gap:12px;text-align:left;border:0;background:transparent;color:#c6d1ee;border-radius:11px;padding:10px 12px;font-size:12px;font-weight:700;transition:.2s}.side-nav button:hover{background:#ffffff12;color:white}.side-nav button.active{background:linear-gradient(100deg,#315eea,#426df2);color:white;box-shadow:0 9px 22px #07112d35}.nav-ico{width:22px;text-align:center;font-size:16px}.side-bottom{margin-top:auto}.side-user{display:flex;align-items:center;gap:10px;padding:14px 8px 2px;border-top:1px solid #ffffff20}.avatar{width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,#55d6d0,#315eea);display:grid;place-items:center;color:#fff;font-weight:900;font-size:13px}.user-copy{min-width:0}.user-copy strong{font-size:11px;display:block}.user-copy span{font-size:9px;color:#9fafe0}
+.main{min-width:0}.topbar{height:76px;background:#ffffffed;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 29px;position:sticky;top:0;z-index:20;backdrop-filter:blur(14px)}.top-left{display:flex;align-items:center;gap:14px}.mobile-menu{display:none;border:1px solid var(--line);background:white;border-radius:9px;padding:8px 10px}.crumb{font-size:12px;color:var(--muted)}.crumb strong{color:var(--ink);font-size:14px;display:block;margin-top:3px}.top-right{display:flex;align-items:center;gap:11px}.search-wrap{position:relative}.search-wrap input{width:210px;border:1px solid var(--line);border-radius:10px;padding:10px 12px 10px 33px;background:#fbfcff;outline:none;font-size:11px}.search-wrap span{position:absolute;left:11px;top:8px;color:#8190af}.top-avatar{width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,#315eea,#55d6d0);display:grid;place-items:center;color:white;font-size:12px;font-weight:900}
+.content{padding:27px 29px 50px;max-width:1550px;margin:auto}.page{display:none;animation:pageIn .45s cubic-bezier(.2,.8,.2,1)}.page.active{display:block}.welcome{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:22px}.welcome h1{font-size:25px;letter-spacing:-.9px;margin:0 0 5px}.welcome p{margin:0;color:var(--muted);font-size:12px}.welcome-actions,.section-actions{display:flex;gap:8px;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:17px}.stat-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 9px 26px #1a2b5608;position:relative;overflow:hidden}.stat-card:after{content:"";position:absolute;width:85px;height:85px;border:1px solid #315eea12;border-radius:50%;right:-36px;top:-38px}.stat-top{display:flex;justify-content:space-between;align-items:center}.stat-icon{width:34px;height:34px;border-radius:11px;background:#edf2ff;color:var(--blue);display:grid;place-items:center;font-size:16px}.stat-card strong{display:block;font-size:26px;margin:11px 0 2px;letter-spacing:-1px;color:#111827}.stat-card span{font-size:10px;color:var(--muted);font-weight:700}
+.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 8px 25px #1a2b5608;min-width:0}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}.panel-head h3{font-size:14px;margin:0}.panel-head p{font-size:10px;color:var(--muted);margin:4px 0 0}.link-btn{border:0;background:transparent;color:var(--blue);font-size:10px;font-weight:850}
+.dashboard-grid{display:grid;grid-template-columns:1.25fr .9fr;gap:14px}.activity-list{display:grid;gap:12px}.activity{display:flex;gap:10px;align-items:flex-start}.activity-mark{width:29px;height:29px;border-radius:9px;display:grid;place-items:center;background:#edf2ff;color:var(--blue);flex:0 0 auto;font-size:13px}.activity strong{font-size:11px;display:block}.activity p{font-size:10px;color:var(--muted);margin:3px 0 0;line-height:1.5}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}.task-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #edf0f7}.task-row:last-child{border-bottom:0}.task-copy strong{font-size:11px;display:block}.task-copy span{font-size:10px;color:var(--muted);line-height:1.5;display:block}.pill{font-size:9px;font-weight:850;padding:5px 8px;border-radius:99px;white-space:nowrap}.pill.blue{background:#edf2ff;color:var(--blue)}.pill.green{background:#e8f8f1;color:var(--green)}.pill.orange{background:#fff4e5;color:#b97918}.pill.red{background:#fff0f1;color:var(--red)}
+.section-title{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}.section-title h2{font-size:21px;margin:0;letter-spacing:-.6px}.section-title p{font-size:11px;color:var(--muted);margin:5px 0 0}.toolbar{display:flex;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}.toolbar input,.toolbar select{border:1px solid var(--line);border-radius:9px;padding:10px 12px;background:white;outline:none;font-size:11px;color:var(--ink)}.toolbar input{min-width:210px}
+.table-wrap{overflow:auto;background:white;border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 25px #1a2b5608}table{border-collapse:collapse;width:100%;min-width:700px}th{text-align:left;font-size:9px;letter-spacing:.8px;text-transform:uppercase;color:#8090ad;background:#f8faff;padding:13px 14px;border-bottom:1px solid var(--line)}td{padding:12px 14px;border-bottom:1px solid #edf0f7;font-size:10px;color:#40506f;vertical-align:top}tr:last-child td{border-bottom:0}td strong{color:var(--ink);font-size:11px}.table-action{border:0;background:#edf2ff;color:var(--blue);border-radius:7px;padding:6px 8px;font-size:9px;font-weight:850;margin:1px}.table-action.red{background:#fff0f1;color:var(--red)}.table-action.green{background:#e8f8f1;color:var(--green)}
+.empty{padding:28px;text-align:center;background:#fff;border:1px dashed #cbd7ef;border-radius:14px;color:var(--muted);font-size:11px}
+.class-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.class-card{border:1px solid #e2e9f8;border-radius:14px;padding:14px;background:linear-gradient(145deg,#fff,#f7f9ff);transition:.25s}.class-card:hover{transform:translateY(-4px);box-shadow:0 12px 25px #1a2b5615}.class-ico{width:34px;height:34px;border-radius:10px;background:#eaf0ff;color:var(--blue);display:grid;place-items:center}.class-card h4{font-size:12px;margin:11px 0 4px}.class-card p{font-size:10px;color:var(--muted);margin:0}.class-foot{display:flex;justify-content:space-between;border-top:1px solid #edf0f7;padding-top:9px;margin-top:10px;font-size:9px;color:var(--muted)}
+.notice{padding:13px 14px;border-radius:12px;background:#edf3ff;border:1px solid #dce7ff;color:#53617d;font-size:10px;line-height:1.6;margin-top:14px}
+.modal-backdrop{position:fixed;inset:0;background:#07112dcc;backdrop-filter:blur(7px);z-index:80;display:none;place-items:center;padding:18px}.modal-backdrop.show{display:grid;animation:fade .2s}.modal{background:white;border-radius:21px;padding:24px;width:min(100%,560px);max-height:90vh;overflow:auto;box-shadow:0 25px 70px #07112d55;animation:pop .3s;position:relative}.modal h3{margin:6px 0 4px;font-size:20px}.modal>p{color:var(--muted);font-size:11px;line-height:1.6;margin:0 0 14px}.modal-close{position:absolute;right:14px;top:13px;border:0;background:#edf2fb;border-radius:50%;width:32px;height:32px;font-size:18px}.modal .field{display:grid;gap:7px;margin:10px 0}.modal .field label{font-size:11px;font-weight:850;color:#34415f}.modal .field input,.modal .field select,.modal .field textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:#fbfcff;color:var(--ink);outline:none;font-size:12px}.modal-actions{display:flex;gap:9px;margin-top:16px;flex-wrap:wrap}.kicker{font-size:10px;font-weight:900;color:var(--blue);letter-spacing:1.2px;text-transform:uppercase}
+.app-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.app-detail{background:#f8faff;border:1px solid var(--line);border-radius:11px;padding:10px 12px}.app-detail.full{grid-column:1/-1}.app-detail small{display:block;font-size:9px;font-weight:900;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:3px}.app-detail span{font-size:11px;color:var(--ink);font-weight:600;line-height:1.5;word-break:break-word}
+/* Profile styles */
+.profile-hero{background:white;border:1px solid var(--line);border-radius:18px;padding:22px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;box-shadow:0 8px 25px #1a2b5608;margin-bottom:16px}
+.profile-hero-left{display:flex;align-items:center;gap:16px}
+.profile-avatar-lg{width:64px;height:64px;border-radius:18px;background:linear-gradient(135deg,#315eea,#55d6d0);color:white;display:grid;place-items:center;font-size:22px;font-weight:900;flex:0 0 auto}
+.profile-badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.profile-chip{background:#edf2ff;color:var(--blue);padding:5px 10px;border-radius:999px;font-size:10px;font-weight:800}
+.profile-section{background:white;border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 8px 25px #1a2b5608;margin-bottom:14px}
+.profile-section-title{font-size:11px;font-weight:900;letter-spacing:.9px;text-transform:uppercase;color:var(--blue);margin:0 0 14px}
+.profile-grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.profile-grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.profile-field-card{background:#f8faff;border:1px solid var(--line);border-radius:12px;padding:13px 14px}
+.profile-field-card.full{grid-column:1/-1}
+.profile-field-card small{display:block;font-size:9px;font-weight:900;letter-spacing:.7px;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+.profile-field-card strong{font-size:12px;color:var(--ink);line-height:1.5;word-break:break-word}
+.field{display:grid;gap:6px;margin:0}.field label{font-size:11px;font-weight:850;color:#34415f}.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:#fbfcff;color:var(--ink);outline:none;font-size:12px}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #315eea18}
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);background:#101b3d;color:white;padding:12px 17px;border-radius:11px;opacity:0;pointer-events:none;transition:.3s;z-index:120;font-size:11px;box-shadow:0 10px 30px #07112d40}.toast.show{opacity:1;transform:translate(-50%,0)}
+.sync-status{display:inline-flex;align-items:center;gap:7px;border-radius:99px;padding:8px 11px;background:#f0f4ff;color:#61708f;font-size:10px;font-weight:850;white-space:nowrap}.sync-status:before{content:"";width:7px;height:7px;border-radius:50%;background:#94a3b8}.sync-status.ok{background:#e7f8f0;color:#15966b}.sync-status.ok:before{background:#15966b}.sync-status.error{background:#fff0f1;color:#c83d50}.sync-status.error:before{background:#c83d50}
+@keyframes pageIn{from{opacity:0;transform:translateY(13px);filter:blur(2px)}to{opacity:1;transform:none;filter:none}}@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}@keyframes fade{from{opacity:0}to{opacity:1}}
+@media(max-width:1100px){.app{grid-template-columns:230px minmax(0,1fr)}.stats{grid-template-columns:repeat(2,1fr)}.class-grid{grid-template-columns:repeat(2,1fr)}.search-wrap input{width:160px}.profile-grid-3{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:790px){.app{grid-template-columns:1fr}.sidebar{position:fixed;left:-270px;top:0;width:260px;transition:left .3s;box-shadow:15px 0 35px #07112d40}.sidebar.open{left:0}.mobile-menu{display:block}.topbar{padding:0 16px}.content{padding:22px 16px 40px}.dashboard-grid,.two-col{grid-template-columns:1fr}}
+@media(max-width:560px){.topbar{height:68px}.welcome{align-items:flex-start;flex-direction:column}.welcome h1{font-size:22px}.stats{gap:8px}.stat-card{padding:11px}.stat-card strong{font-size:22px}.class-grid{grid-template-columns:1fr}.section-title{align-items:flex-start;flex-direction:column}.search-wrap{display:none}.app-detail-grid,.profile-grid-3,.profile-grid-2{grid-template-columns:1fr}.app-detail.full,.profile-field-card.full{grid-column:auto}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+<div class="app" id="app">
+ <aside class="sidebar" id="sidebar">
+  <div class="side-brand"><span class="brand-mark">A</span><span>ACHIEVERS<small>ADMINISTRATION</small></span></div>
+  <div class="nav-label">School management</div>
+  <nav class="side-nav" id="sideNav">
+   <button class="active" data-view="overview"><span class="nav-ico">⌂</span> Overview</button>
+   <button data-view="applications"><span class="nav-ico">▣</span> Staff applications <span class="pill orange" id="pendingNav" style="margin-left:auto">0</span></button>
+   <button data-view="teachers"><span class="nav-ico">♙</span> Teachers</button>
+   <button data-view="students"><span class="nav-ico">♧</span> Students</button>
+   <button data-view="classes"><span class="nav-ico">▦</span> Classes & subjects</button>
+   <button data-view="resources"><span class="nav-ico">▤</span> Study resources</button>
+   <button data-view="announcements"><span class="nav-ico">◉</span> Announcements</button>
+   <button data-view="reports"><span class="nav-ico">▥</span> Reports</button>
+  </nav>
+  <div class="nav-label">Account</div>
+  <nav class="side-nav"><button data-view="profile"><span class="nav-ico">👤</span> My profile</button></nav>
+  <div class="side-bottom"><div class="side-user"><div class="avatar" id="sideAvatar">AD</div><div class="user-copy"><strong id="adminName">Administrator</strong><span id="adminAccountEmail">Supabase account</span></div></div></div>
+ </aside>
+ <div class="main">
+  <header class="topbar"><div class="top-left"><button class="mobile-menu" id="mobileMenu">☰</button><div class="crumb">Administration<strong id="pageName">Overview</strong></div></div><div class="top-right"><span id="supabaseStatus" class="sync-status">Connecting to Supabase…</span><button class="btn outline" id="refreshSync" style="font-size:10px;padding:9px 11px">↻ Sync</button><div class="search-wrap"><span>⌕</span><input id="globalSearch" placeholder="Search school records..."></div><div class="top-avatar" id="topAvatar">AD</div></div></header>
+  <main class="content">
+   <section class="page active" id="view-overview"></section>
+   <section class="page" id="view-applications"></section>
+   <section class="page" id="view-teachers"></section>
+   <section class="page" id="view-students"></section>
+   <section class="page" id="view-classes"></section>
+   <section class="page" id="view-resources"></section>
+   <section class="page" id="view-announcements"></section>
+   <section class="page" id="view-reports"></section>
+   <section class="page" id="view-profile"></section>
+  </main>
+ </div>
+</div>
+<div class="modal-backdrop" id="modalBackdrop"><div class="modal"><button class="modal-close" id="modalClose">×</button><div id="modalContent"></div></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const SB_URL = 'https://fkyykkryoxyhrnhkrlup.supabase.co';
+const SB_ANON_KEY = 'sb_publishable_dC5HbS3bGCwN_eCqs1Xwsw_QegVXdZw';
+const SB_BRIDGE_TABLE = 'school_bridge_state';
+const SB_BRIDGE_ROW_ID = 'achievers_academy_main';
+const SCHOOL_BRIDGE_KEY = 'achievers_academy_school_bridge_v1';
+const ADMIN_CACHE_KEY = 'achievers_admin_dashboard_cache_v2';
+const sb = window.supabase?.createClient(SB_URL, SB_ANON_KEY) || null;
+let currentUser = null;
+let currentView = 'overview';
+let bridgeChannel = null;
+let saveQueue = Promise.resolve();
+let profileEditOpen = false;
+
+function defaultProfile(){
+ return {
+  submitted:false,
+  fullName:'Administrator',
+  preferredName:'',
+  idNumber:'',
+  dateOfBirth:'',
+  gender:'',
+  citizenship:'South African',
+  homeLanguage:'',
+  email:'',
+  phone:'',
+  whatsapp:'',
+  province:'',
+  city:'',
+  suburb:'',
+  streetAddress:'',
+  postalCode:'',
+  schoolName:'Achievers Academy',
+  emisNumber:'',
+  roleTitle:'School Administrator',
+  department:'Executive & Operations',
+  academicYear:'2026',
+  emergencyName:'',
+  emergencyRelationship:'',
+  emergencyPhone:'',
+  additionalDetails:''
+ };
+}
+
+function emptyState(){
+ return {
+  applications:[], teachers:[], students:[], classes:[], resources:[], announcements:[], teacherWork:{},
+  profile:defaultProfile(),
+  settings:{schoolName:'Achievers Academy',academicYear:'2026',contactEmail:''}
+ };
+}
+let state = emptyState();
+const $ = id => document.getElementById(id);
+
+function setSupabaseStatus(message,kind=''){
+ const el=$('supabaseStatus'); if(!el)return;
+ el.textContent=message; el.className='sync-status'+(kind?' '+kind:'');
+}
+function notify(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(notify.timer);notify.timer=setTimeout(()=>t.classList.remove('show'),3200)}
+function readSchoolBridge(){try{return JSON.parse(localStorage.getItem(SCHOOL_BRIDGE_KEY)||'null')}catch(e){return null}}
+function cacheSchoolBridge(payload){try{localStorage.setItem(SCHOOL_BRIDGE_KEY,JSON.stringify(payload));localStorage.setItem(ADMIN_CACHE_KEY,JSON.stringify(state))}catch(e){console.warn('Local cache unavailable:',e)}}
+
+function normaliseAdminPayload(payload){
+ const admin=payload?.admin||{};
+ const mergedProfile={...defaultProfile(),...(admin.profile||{})};
+ const mergedSettings={...emptyState().settings,...(admin.settings||{})};
+ if(mergedSettings.schoolName && !admin.profile?.schoolName) mergedProfile.schoolName=mergedSettings.schoolName;
+ if(mergedSettings.academicYear && !admin.profile?.academicYear) mergedProfile.academicYear=mergedSettings.academicYear;
+ if(mergedSettings.contactEmail && !admin.profile?.email) mergedProfile.email=mergedSettings.contactEmail;
+ state={
+  ...emptyState(),
+  ...admin,
+  applications:Array.isArray(admin.applications)?admin.applications:[],
+  teachers:Array.isArray(admin.teachers)?admin.teachers:[],
+  students:Array.isArray(admin.students)?admin.students:[],
+  classes:Array.isArray(admin.classes)?admin.classes:[],
+  resources:Array.isArray(admin.resources)?admin.resources:[],
+  announcements:Array.isArray(admin.announcements)?admin.announcements:[],
+  profile:mergedProfile,
+  settings:mergedSettings,
+  teacherWork:payload?.teacherWork||{}
+ };
+ applyProfileHeader();
+}
+
+function applyProfileHeader(){
+ const displayName=(state.profile?.fullName||'Administrator').trim()||'Administrator';
+ const initials=(displayName.split(/\s+/).map(x=>x[0]).join('').slice(0,2)||'AD').toUpperCase();
+ $('adminName').textContent=displayName;
+ $('adminAccountEmail').textContent=state.profile?.email||currentUser?.email||'Administrator profile';
+ $('sideAvatar').textContent=initials;
+ $('topAvatar').textContent=initials;
+}
+
+async function pullSchoolData(showErrors=true){
+ if(!sb){
+  const local=readSchoolBridge();
+  if(local){normaliseAdminPayload(local);sync();}
+  setSupabaseStatus('Offline · Local cache','error');
+  return false;
+ }
+ setSupabaseStatus('Loading school records…');
+ try{
+  const {data,error}=await sb.from(SB_BRIDGE_TABLE).select('payload, updated_at').eq('id',SB_BRIDGE_ROW_ID).maybeSingle();
+  if(error)throw error;
+  if(data?.payload){normaliseAdminPayload(data.payload);cacheSchoolBridge(data.payload);setSupabaseStatus('Supabase connected · Synced','ok');}
+  else{
+   const local=readSchoolBridge();
+   normaliseAdminPayload(local||{admin:{},teacherWork:{}});
+   setSupabaseStatus('Supabase connected · Ready','ok');
+  }
+  sync();
+  return true;
+ }catch(err){
+  console.error('Administrator Supabase read failed:',err);
+  const local=readSchoolBridge();
+  if(local){normaliseAdminPayload(local);sync();}
+  setSupabaseStatus('Supabase read blocked','error');
+  if(showErrors)notify('Could not load school records: '+(err?.message||'Check Supabase access policies.'));
+  return false;
+ }
+}
+
+async function publishSchoolData(){
+ if(!sb)throw new Error('Supabase client is unavailable.');
+ const {data:latest,error:readError}=await sb.from(SB_BRIDGE_TABLE).select('payload').eq('id',SB_BRIDGE_ROW_ID).maybeSingle();
+ if(readError)throw readError;
+ const remote=latest?.payload||{};
+ const payload={
+  ...remote,
+  version:2,
+  updatedAt:Date.now(),
+  admin:{
+   ...(remote.admin||{}),
+   teachers:state.teachers,
+   classes:state.classes,
+   students:state.students,
+   resources:state.resources,
+   announcements:state.announcements,
+   applications:state.applications,
+   profile:state.profile,
+   settings:state.settings
+  },
+  teacherWork:remote.teacherWork||state.teacherWork||{}
+ };
+ const {error:writeError}=await sb.from(SB_BRIDGE_TABLE).upsert({
+  id:SB_BRIDGE_ROW_ID,
+  payload,
+  updated_at:new Date().toISOString()
+ },{onConflict:'id'});
+ if(writeError)throw writeError;
+ state.teacherWork=payload.teacherWork;
+ cacheSchoolBridge(payload);
+ setSupabaseStatus('Supabase connected · Changes saved','ok');
+ return true;
+}
+
+function save(){
+ saveQueue=saveQueue.catch(()=>{}).then(()=>publishSchoolData());
+ return saveQueue.catch(err=>{
+  console.error('Administrator Supabase save failed:',err);
+  setSupabaseStatus('Supabase save blocked','error');
+  notify('Supabase did not save this change: '+(err?.message||'Check the table policies.'));
+  return false;
+ });
+}
+
+async function receiveLiveUpdates(){
+ const ok=await pullSchoolData(false);
+ if(!ok){
+  const local=readSchoolBridge();
+  if(local){normaliseAdminPayload(local);sync();}
+ }
+ if($('app')&&!$('app').classList.contains('hidden'))renderView(currentView);
+}
+
+async function enterAdministrator(user){
+ currentUser=user||null;
+ const loaded=await pullSchoolData(false);
+ if(!state.profile?.submitted && user){
+  state.profile.fullName=user.user_metadata?.full_name||user.user_metadata?.name||state.profile.fullName;
+  state.profile.email=user.email||state.profile.email;
+  applyProfileHeader();
+ }
+ renderAll();
+ if(sb && !bridgeChannel){
+  bridgeChannel=sb.channel('admin-school-bridge')
+   .on('postgres_changes',{event:'*',schema:'public',table:SB_BRIDGE_TABLE,filter:`id=eq.${SB_BRIDGE_ROW_ID}`},()=>receiveLiveUpdates())
+   .subscribe();
+ }
+ setSupabaseStatus(loaded?'Supabase connected · Development mode':'Dashboard open · Supabase access needs checking',loaded?'ok':'error');
+ return loaded;
+}
+
+function uid(p){return p+'_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,6)}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function teacherName(id){return state.teachers.find(t=>t.id===id)?.name||'Not assigned'}
+function className(id){return state.classes.find(c=>c.id===id)?.name||'Not assigned'}
+function studentCount(id){return state.students.filter(s=>s.classId===id).length}
+function sync(){ $('pendingNav').textContent=state.applications.filter(a=>(a.status||'Pending')==='Pending').length; }
+
+$('refreshSync').onclick=async()=>{const ok=await pullSchoolData();if(ok){renderAll();notify('Latest school data loaded from Supabase.')}};
+$('mobileMenu').onclick=()=>$('sidebar').classList.toggle('open');
+$('sideNav').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b)navigate(b.dataset.view)});
+document.querySelectorAll('.side-nav button[data-view]').forEach(b=>{if(b.closest('#sideNav'))return;b.addEventListener('click',()=>navigate(b.dataset.view))});
+
+function navigate(view){
+ currentView=view;
+ if(view!=='profile')profileEditOpen=false;
+ document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='view-'+view));
+ document.querySelectorAll('#sideNav button').forEach(b=>b.classList.toggle('active',b.dataset.view===view));
+ $('pageName').textContent=({overview:'Overview',applications:'Staff applications',teachers:'Teachers',students:'Students','classes':'Classes & subjects',resources:'Study resources',announcements:'Announcements',reports:'Reports',profile:'My profile'})[view]||view;
+ $('sidebar').classList.remove('open');
+ renderView(view);
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function stat(icon,value,label){return `<div class="stat-card"><div class="stat-top"><div class="stat-icon">${icon}</div></div><strong>${value}</strong><span>${label}</span></div>`}
+function overview(){
+ const pending=state.applications.filter(a=>(a.status||'Pending')==='Pending').length;
+ const unassigned=state.classes.filter(c=>!c.teacherId).length;
+ return `<div class="welcome"><div><h1>Good day, ${esc((state.profile?.fullName||'Administrator').split(' ')[0])} 👋</h1><p>Here's your Achievers Academy school overview.</p></div><div class="welcome-actions"><button class="btn outline" data-action="export-all">Export school data ↓</button><button class="btn primary" data-action="modal-class">＋ Create class</button></div></div>
+ <div class="stats">${stat('▣',pending,'Pending staff applications')}${stat('♙',state.teachers.length,'Registered teachers')}${stat('♧',state.students.length,'Student records')}${stat('▦',state.classes.length,'Classes created')}</div>
+ <div class="dashboard-grid"><div class="panel"><div class="panel-head"><div><h3>Staff applications requiring review</h3><p>Latest submissions from the online application form</p></div><button class="link-btn" data-view="applications">View applications ↗</button></div>${state.applications.filter(a=>(a.status||'Pending')==='Pending').slice(0,4).map(a=>`<div class="task-row"><div class="task-copy"><strong>${esc(a.name)}</strong><span>${esc(a.role)} · ${esc(a.qualification||'—')} · ${esc(a.role==='Teacher'?(a.subjects||'—'):(a.adminArea||'—'))}</span></div><button class="table-action" data-action="view-application" data-id="${esc(a.id)}">Review</button></div>`).join('')||'<div class="empty">No applications awaiting review.</div>'}</div>
+ <div class="panel"><div class="panel-head"><div><h3>School activity</h3><p>Current records at a glance</p></div><span class="pill blue">Overview</span></div><div class="activity-list"><div class="activity"><div class="activity-mark">♙</div><div><strong>${state.teachers.length} teachers on the register</strong><p>${state.teachers.filter(t=>t.status==='Active').length} active teacher accounts.</p></div></div><div class="activity"><div class="activity-mark">▦</div><div><strong>${unassigned} classes need a teacher</strong><p>Assign a teacher to each class.</p></div></div><div class="activity"><div class="activity-mark">▤</div><div><strong>${state.resources.length} resource entries</strong><p>Study materials listed in the library.</p></div></div></div></div></div>
+ <div class="two-col"><div class="panel"><div class="panel-head"><div><h3>Class allocation</h3><p>Teacher assignments by class</p></div><button class="link-btn" data-view="classes">Manage classes ↗</button></div>${state.classes.slice(0,5).map(c=>`<div class="task-row"><div class="task-copy"><strong>${esc(c.name)} · ${esc(c.subject)}</strong><span>${esc(teacherName(c.teacherId))} · ${studentCount(c.id)} learners</span></div><span class="pill ${c.teacherId?'green':'orange'}">${c.teacherId?'Assigned':'Unassigned'}</span></div>`).join('')||'<div class="empty">No classes created.</div>'}</div>
+ <div class="panel"><div class="panel-head"><div><h3>Recent announcements</h3><p>School communication</p></div><button class="link-btn" data-view="announcements">View all ↗</button></div>${state.announcements.slice().sort((a,b)=>b.created-a.created).slice(0,3).map(n=>`<div class="task-row"><div class="task-copy"><strong>${esc(n.title)}</strong><span>${esc(n.audience)} · ${new Date(n.created).toLocaleDateString()}</span></div><span class="pill blue">Notice</span></div>`).join('')||'<div class="empty">No announcements yet.</div>'}</div></div>`;
+}
+
+function applicationsView(){
+ const apps=(state.applications||[]).slice().sort((a,b)=>(b.created||0)-(a.created||0));
+ const pending=apps.filter(a=>(a.status||'Pending')==='Pending').length;
+ return `<div class="section-title"><div><h2>Staff applications</h2><p>Incoming applications submitted via applicationform.html appear here automatically.</p></div><div class="section-actions"><span class="pill orange">${pending} pending</span><button class="btn soft" type="button" data-action="refresh-applications">↻ Refresh</button></div></div>
+ <div class="toolbar"><input placeholder="Search name, email, qualification..." oninput="filterRows('appTable',this.value)"><div style="display:flex;gap:8px;flex-wrap:wrap"><select onchange="filterRole('appTable',this.value)"><option value="all">All roles</option><option>Teacher</option><option>Administrator</option></select><select onchange="filterStatus('appTable',this.value)"><option value="all">All statuses</option><option>Pending</option><option>Approved</option><option>Rejected</option></select></div></div>
+ <div class="table-wrap"><table id="appTable"><thead><tr><th>Applicant</th><th>Role</th><th>Qualification</th><th>Subjects / Area</th><th>Experience</th><th>Status</th><th>Review</th></tr></thead><tbody>${apps.map(a=>`<tr data-role="${esc(a.role||'')}"><td><strong>${esc(a.name)}</strong><br>${esc(a.email)}<br>${esc(a.phone||'')}</td><td><span class="pill blue">${esc(a.role)}</span></td><td>${esc(a.qualification||'—')}</td><td>${esc(a.role==='Teacher'?(a.subjects||'—'):(a.adminArea||'—'))}</td><td>${esc(a.experience||'—')}</td><td><span class="pill ${a.status==='Approved'?'green':a.status==='Rejected'?'red':'orange'}">${esc(a.status||'Pending')}</span></td><td><button class="table-action" data-action="view-application" data-id="${esc(a.id)}">View</button>${(a.status||'Pending')==='Pending'?`<button class="table-action green" data-action="approve-app" data-id="${esc(a.id)}">Approve</button><button class="table-action red" data-action="reject-app" data-id="${esc(a.id)}">Reject</button>`:''}</td></tr>`).join('')||'<tr><td colspan="7" style="text-align:center;padding:24px;color:#69748e">No applications received yet.</td></tr>'}</tbody></table></div>`;
+}
+
+function teachersView(){return `<div class="section-title"><div><h2>Teachers</h2><p>Manage approved teaching staff and their access status.</p></div><button class="btn primary" data-action="modal-teacher">＋ Add teacher</button></div><div class="toolbar"><input placeholder="Search teachers..." oninput="filterRows('teacherTable',this.value)"><select onchange="filterStatus('teacherTable',this.value)"><option value="all">All statuses</option><option>Active</option><option>Inactive</option></select></div><div class="table-wrap"><table id="teacherTable"><thead><tr><th>Teacher</th><th>Contact</th><th>Subjects</th><th>Grades</th><th>Assigned classes</th><th>Status</th><th>Action</th></tr></thead><tbody>${state.teachers.map(t=>`<tr><td><strong>${esc(t.name)}</strong></td><td>${esc(t.email)}<br>${esc(t.phone||'')}</td><td>${esc(t.subjects||'—')}</td><td>${esc(t.grades||'—')}</td><td>${state.classes.filter(c=>c.teacherId===t.id).map(c=>esc(c.name)).join(', ')||'—'}</td><td><span class="pill ${t.status==='Active'?'green':'red'}">${esc(t.status)}</span></td><td><button class="table-action" data-action="edit-teacher" data-id="${t.id}">Edit</button><button class="table-action" data-action="toggle-teacher" data-id="${t.id}">${t.status==='Active'?'Deactivate':'Activate'}</button></td></tr>`).join('')||'<tr><td colspan="7">No teachers registered.</td></tr>'}</tbody></table></div>`}
+function studentsView(){return `<div class="section-title"><div><h2>Students</h2><p>Manage learner records and class enrolments.</p></div><button class="btn primary" data-action="modal-student">＋ Add student</button></div><div class="toolbar"><input placeholder="Search students..." oninput="filterRows('studentTable',this.value)"><select onchange="filterGrade('studentTable',this.value)"><option value="all">All grades</option>${Array.from({length:12},(_,i)=>`<option>Grade ${i+1}</option>`).join('')}</select></div><div class="table-wrap"><table id="studentTable"><thead><tr><th>Learner</th><th>Email</th><th>Grade</th><th>Class</th><th>Status</th><th>Action</th></tr></thead><tbody>${state.students.map(s=>`<tr data-grade="${s.grade}"><td><strong>${esc(s.name)}</strong></td><td>${esc(s.email||'—')}</td><td>${esc(s.grade)}</td><td>${esc(className(s.classId))}</td><td><span class="pill ${s.status==='Active'?'green':'red'}">${esc(s.status)}</span></td><td><button class="table-action" data-action="edit-student" data-id="${s.id}">Edit</button><button class="table-action" data-action="toggle-student" data-id="${s.id}">${s.status==='Active'?'Deactivate':'Activate'}</button></td></tr>`).join('')||'<tr><td colspan="6">No students registered.</td></tr>'}</tbody></table></div>`}
+function classesView(){return `<div class="section-title"><div><h2>Classes & subjects</h2><p>Create classes and assign approved teachers to grades and subjects.</p></div><button class="btn primary" data-action="modal-class">＋ Create class</button></div><div class="class-grid">${state.classes.map(c=>`<article class="class-card"><div class="class-ico">▦</div><h4>${esc(c.name)} · ${esc(c.subject)}</h4><p>${esc(c.grade)} · ${esc(c.room||'Room not set')}</p><div class="class-foot"><span>${studentCount(c.id)} learners</span><span>${esc(teacherName(c.teacherId))}</span></div><div style="display:flex;gap:6px;margin-top:11px"><button class="table-action" data-action="edit-class" data-id="${c.id}">Edit / assign</button><button class="table-action red" data-action="delete-class" data-id="${c.id}">Delete</button></div></article>`).join('')||'<div class="empty">No classes created yet.</div>'}</div>`}
+function resourcesView(){
+ const teacherGuides=Object.entries(state.teacherWork||{}).flatMap(([email,work])=>(work.guides||[]).map(g=>({...g,teacherEmail:email,fromTeacher:true})));
+ const rows=[...state.resources,...teacherGuides];
+ return `<div class="section-title"><div><h2>Study resources</h2><p>Oversee administrator resources and study guides uploaded by teachers.</p></div><button class="btn primary" data-action="modal-resource">＋ Add resource</button></div><div class="table-wrap"><table><thead><tr><th>Resource</th><th>Subject</th><th>Grade / Class</th><th>Uploaded by</th><th>File</th><th>Action</th></tr></thead><tbody>${rows.map(r=>`<tr><td><strong>${esc(r.title)}</strong></td><td>${esc(r.subject||'—')}</td><td>${esc(r.grade||className(r.classId))}</td><td>${r.fromTeacher?esc(r.teacherEmail):'Administrator'}</td><td>${r.fileUrl?`<a href="${esc(r.fileUrl)}" target="_blank" rel="noopener">Open file ↗</a>`:esc(r.fileName||'—')}</td><td>${r.fromTeacher?'<span class="pill blue">Teacher-managed</span>':`<button class="table-action red" data-action="delete-resource" data-id="${r.id}">Remove</button>`}</td></tr>`).join('')||'<tr><td colspan="6">No study resources listed yet.</td></tr>'}</tbody></table></div>`;
+}
+function announcementsView(){return `<div class="section-title"><div><h2>Announcements</h2><p>Publish school-wide or targeted notices.</p></div><button class="btn primary" data-action="modal-announcement">＋ New announcement</button></div><div class="two-col" style="margin-top:0">${state.announcements.slice().sort((a,b)=>b.created-a.created).map(n=>`<article class="panel"><div class="panel-head"><span class="pill blue">${esc(n.audience)}</span><span style="font-size:9px;color:#8a98b2">${new Date(n.created).toLocaleDateString()}</span></div><h3 style="font-size:14px;margin:0 0 8px">${esc(n.title)}</h3><p style="font-size:11px;line-height:1.7;color:var(--muted);margin:0">${esc(n.body)}</p><div style="text-align:right;margin-top:12px"><button class="table-action red" data-action="delete-announcement" data-id="${n.id}">Delete</button></div></article>`).join('')||'<div class="empty">No announcements posted.</div>'}</div>`}
+function reportsView(){return `<div class="section-title"><div><h2>School reports</h2><p>Review a simple snapshot of registered school information.</p></div><button class="btn primary" data-action="export-all">Export overview CSV ↓</button></div><div class="stats">${stat('♙',state.teachers.length,'Teachers')}${stat('♧',state.students.length,'Students')}${stat('▦',state.classes.length,'Classes')}${stat('▤',state.resources.length,'Study resources')}</div><div class="two-col"><div class="panel"><div class="panel-head"><h3>Students by grade</h3></div>${Array.from({length:12},(_,i)=>{const g='Grade '+(i+1),n=state.students.filter(s=>s.grade===g).length;return `<div class="task-row"><div class="task-copy"><strong>${g}</strong><span>${n} learners</span></div><span class="pill blue">${n}</span></div>`}).join('')}</div><div class="panel"><div class="panel-head"><h3>Staff application status</h3></div>${['Pending','Approved','Rejected'].map(st=>`<div class="task-row"><div class="task-copy"><strong>${st}</strong><span>All staff applications</span></div><span class="pill ${st==='Approved'?'green':st==='Rejected'?'red':'orange'}">${state.applications.filter(a=>(a.status||'Pending')===st).length}</span></div>`).join('')}</div></div>`}
+
+function pCard(label,val,full=false){
+ return `<div class="profile-field-card${full?' full':''}"><small>${esc(label)}</small><strong>${esc(val||'—')}</strong></div>`;
+}
+
+function profileView(){
+ const p=state.profile||defaultProfile();
+ const initials=((p.fullName||'AD').split(/\s+/).map(x=>x[0]).join('').slice(0,2)||'AD').toUpperCase();
+ const toggleLabel=profileEditOpen?'View profile':'Edit profile';
+
+ const savedSummary=`
+  <div class="profile-hero">
+   <div class="profile-hero-left">
+    <div class="profile-avatar-lg">${esc(initials)}</div>
+    <div>
+     <h3 style="margin:0;font-size:20px">${esc(p.fullName||'Administrator')}</h3>
+     <div style="font-size:12px;color:var(--muted);margin-top:3px">${esc(p.roleTitle||'School Administrator')} · ${esc(p.schoolName||'Achievers Academy')}</div>
+     <div class="profile-badges">
+      <span class="profile-chip">${esc(p.department||'Administration')}</span>
+      <span class="profile-chip">${esc(p.province||'Province not set')}${p.city?', '+esc(p.city):''}</span>
+      <span class="pill ${p.submitted?'green':'orange'}">${p.submitted?'✓ Profile Complete':'Draft / Pending'}</span>
+     </div>
+    </div>
+   </div>
+   <button class="btn primary" type="button" data-action="toggle-profile-edit">${toggleLabel}</button>
+  </div>
+  <div class="profile-section">
+   <div class="profile-section-title">1. Personal & Identity Details</div>
+   <div class="profile-grid-3">
+    ${pCard('Full legal name',p.fullName)}
+    ${pCard('Preferred / nickname',p.preferredName)}
+    ${pCard('SA ID / passport number',p.idNumber)}
+    ${pCard('Date of birth',p.dateOfBirth)}
+    ${pCard('Gender',p.gender)}
+    ${pCard('Nationality / citizenship',p.citizenship)}
+    ${pCard('Home / preferred language',p.homeLanguage)}
+   </div>
+  </div>
+  <div class="profile-section">
+   <div class="profile-section-title">2. Administrator Contact Details</div>
+   <div class="profile-grid-3">
+    ${pCard('Email address',p.email)}
+    ${pCard('Primary cellphone number',p.phone)}
+    ${pCard('WhatsApp number',p.whatsapp)}
+   </div>
+  </div>
+  <div class="profile-section">
+   <div class="profile-section-title">3. Location & Where You Are From</div>
+   <div class="profile-grid-3">
+    ${pCard('Province',p.province)}
+    ${pCard('City / town / municipality',p.city)}
+    ${pCard('Sub-city / suburb / township / village',p.suburb)}
+    ${pCard('Street address / stand / section / ext',p.streetAddress,true)}
+    ${pCard('Postal code',p.postalCode)}
+   </div>
+  </div>
+  <div class="profile-section">
+   <div class="profile-section-title">4. School & Administration Information</div>
+   <div class="profile-grid-3">
+    ${pCard('School name',p.schoolName)}
+    ${pCard('School EMIS number / campus',p.emisNumber)}
+    ${pCard('Role / title',p.roleTitle)}
+    ${pCard('Department / portfolio',p.department)}
+    ${pCard('Academic year',p.academicYear)}
+   </div>
+  </div>
+  <div class="profile-section">
+   <div class="profile-section-title">5. Emergency Contact & Helpful Details</div>
+   <div class="profile-grid-3">
+    ${pCard('Emergency contact full name',p.emergencyName)}
+    ${pCard('Relationship',p.emergencyRelationship)}
+    ${pCard('Emergency contact phone',p.emergencyPhone)}
+    ${pCard('Additional details',p.additionalDetails,true)}
+   </div>
+  </div>`;
+
+ const editForm=`
+  <div class="profile-hero">
+   <div class="profile-hero-left">
+    <div class="profile-avatar-lg">${esc(initials)}</div>
+    <div>
+     <h3 style="margin:0;font-size:20px">Edit Administrator Profile</h3>
+     <div style="font-size:12px;color:var(--muted);margin-top:3px">Complete all sections below and submit to save and update your profile.</div>
+    </div>
+   </div>
+   <button class="btn outline" type="button" data-action="toggle-profile-edit">View profile</button>
+  </div>
+  <form id="adminProfileForm">
+   <div class="profile-section">
+    <div class="profile-section-title">1. Personal & Identity Details</div>
+    <div class="profile-grid-3">
+     <div class="field"><label>Full legal name *</label><input name="fullName" required value="${esc(p.fullName)}"></div>
+     <div class="field"><label>Preferred / nickname</label><input name="preferredName" value="${esc(p.preferredName)}"></div>
+     <div class="field"><label>SA ID / passport number</label><input name="idNumber" value="${esc(p.idNumber)}"></div>
+     <div class="field"><label>Date of birth</label><input name="dateOfBirth" type="date" value="${esc(p.dateOfBirth)}"></div>
+     <div class="field"><label>Gender</label><select name="gender"><option value="">Select</option>${['Male','Female','Non-binary','Prefer not to say'].map(o=>`<option ${p.gender===o?'selected':''}>${o}</option>`).join('')}</select></div>
+     <div class="field"><label>Nationality / citizenship</label><input name="citizenship" value="${esc(p.citizenship)}"></div>
+     <div class="field"><label>Home / preferred language</label><input name="homeLanguage" value="${esc(p.homeLanguage)}"></div>
+    </div>
+   </div>
+   <div class="profile-section">
+    <div class="profile-section-title">2. Administrator Contact Details</div>
+    <div class="profile-grid-3">
+     <div class="field"><label>Email address *</label><input name="email" type="email" required value="${esc(p.email)}"></div>
+     <div class="field"><label>Primary cellphone number</label><input name="phone" value="${esc(p.phone)}"></div>
+     <div class="field"><label>WhatsApp number</label><input name="whatsapp" value="${esc(p.whatsapp)}"></div>
+    </div>
+   </div>
+   <div class="profile-section">
+    <div class="profile-section-title">3. Location & Where You Are From</div>
+    <div class="profile-grid-3">
+     <div class="field"><label>Province</label><select name="province"><option value="">Select province</option>${['Eastern Cape','Free State','Gauteng','KwaZulu-Natal','Limpopo','Mpumalanga','Northern Cape','North West','Western Cape'].map(o=>`<option ${p.province===o?'selected':''}>${o}</option>`).join('')}</select></div>
+     <div class="field"><label>City / town / municipality</label><input name="city" value="${esc(p.city)}"></div>
+     <div class="field"><label>Sub-city / suburb / township / village</label><input name="suburb" value="${esc(p.suburb)}"></div>
+     <div class="field" style="grid-column:1/-1"><label>Street address / stand / section / ext</label><input name="streetAddress" value="${esc(p.streetAddress)}"></div>
+     <div class="field"><label>Postal code</label><input name="postalCode" value="${esc(p.postalCode)}"></div>
+    </div>
+   </div>
+   <div class="profile-section">
+    <div class="profile-section-title">4. School & Administration Information</div>
+    <div class="profile-grid-3">
+     <div class="field"><label>School name *</label><input name="schoolName" required value="${esc(p.schoolName)}"></div>
+     <div class="field"><label>School EMIS number / campus</label><input name="emisNumber" value="${esc(p.emisNumber)}"></div>
+     <div class="field"><label>Role / title</label><input name="roleTitle" value="${esc(p.roleTitle)}"></div>
+     <div class="field"><label>Department / portfolio</label><input name="department" value="${esc(p.department)}"></div>
+     <div class="field"><label>Academic year *</label><input name="academicYear" required value="${esc(p.academicYear)}"></div>
+    </div>
+   </div>
+   <div class="profile-section">
+    <div class="profile-section-title">5. Emergency Contact & Helpful Details</div>
+    <div class="profile-grid-3">
+     <div class="field"><label>Emergency contact full name</label><input name="emergencyName" value="${esc(p.emergencyName)}"></div>
+     <div class="field"><label>Relationship</label><input name="emergencyRelationship" value="${esc(p.emergencyRelationship)}"></div>
+     <div class="field"><label>Emergency contact phone</label><input name="emergencyPhone" value="${esc(p.emergencyPhone)}"></div>
+     <div class="field" style="grid-column:1/-1"><label>Additional details</label><textarea name="additionalDetails" rows="3">${esc(p.additionalDetails)}</textarea></div>
+    </div>
+   </div>
+   <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <button class="btn primary" type="submit">Submit profile ✓</button>
+    <button class="btn outline" type="button" data-action="toggle-profile-edit">Cancel</button>
+   </div>
+  </form>`;
+
+ return `<div class="section-title"><div><h2>My profile</h2><p>Manage your administrator identity, contact, location, and school details.</p></div></div>${profileEditOpen ? editForm : savedSummary}`;
+}
+
+const renderers={overview,applications:applicationsView,teachers:teachersView,students:studentsView,classes:classesView,resources:resourcesView,announcements:announcementsView,reports:reportsView,profile:profileView};
+function renderView(v){
+ $('view-'+v).innerHTML=renderers[v]();
+ sync();
+ const form=$('adminProfileForm');
+ if(form){
+  form.onsubmit=async e=>{
+   e.preventDefault();
+   const fd=new FormData(form);
+   const updated={
+    submitted:true,
+    fullName:String(fd.get('fullName')||'').trim()||'Administrator',
+    preferredName:String(fd.get('preferredName')||'').trim(),
+    idNumber:String(fd.get('idNumber')||'').trim(),
+    dateOfBirth:String(fd.get('dateOfBirth')||'').trim(),
+    gender:String(fd.get('gender')||'').trim(),
+    citizenship:String(fd.get('citizenship')||'').trim(),
+    homeLanguage:String(fd.get('homeLanguage')||'').trim(),
+    email:String(fd.get('email')||'').trim(),
+    phone:String(fd.get('phone')||'').trim(),
+    whatsapp:String(fd.get('whatsapp')||'').trim(),
+    province:String(fd.get('province')||'').trim(),
+    city:String(fd.get('city')||'').trim(),
+    suburb:String(fd.get('suburb')||'').trim(),
+    streetAddress:String(fd.get('streetAddress')||'').trim(),
+    postalCode:String(fd.get('postalCode')||'').trim(),
+    schoolName:String(fd.get('schoolName')||'Achievers Academy').trim(),
+    emisNumber:String(fd.get('emisNumber')||'').trim(),
+    roleTitle:String(fd.get('roleTitle')||'School Administrator').trim(),
+    department:String(fd.get('department')||'').trim(),
+    academicYear:String(fd.get('academicYear')||'2026').trim(),
+    emergencyName:String(fd.get('emergencyName')||'').trim(),
+    emergencyRelationship:String(fd.get('emergencyRelationship')||'').trim(),
+    emergencyPhone:String(fd.get('emergencyPhone')||'').trim(),
+    additionalDetails:String(fd.get('additionalDetails')||'').trim()
+   };
+   state.profile=updated;
+   state.settings={
+    ...state.settings,
+    schoolName:updated.schoolName,
+    academicYear:updated.academicYear,
+    contactEmail:updated.email
+   };
+   applyProfileHeader();
+   form.reset();
+   profileEditOpen=false;
+   renderView('profile');
+   await save();
+   notify('Profile saved and updated.');
+  };
+ }
+}
+function renderAll(){renderView(currentView)}
+function closeModal(){$('modalBackdrop').classList.remove('show')}
+$('modalClose').onclick=closeModal;$('modalBackdrop').addEventListener('click',e=>{if(e.target===$('modalBackdrop'))closeModal()});
+
+function openModal(type,editId){
+ const edit=editId?({teacher:state.teachers,student:state.students,class:state.classes}[type]||[]).find(x=>x.id===editId):null;
+ let title='',desc='',fields='';
+ const teacherOpts=state.teachers.filter(t=>t.status==='Active').map(t=>`<option value="${t.id}" ${edit?.teacherId===t.id?'selected':''}>${esc(t.name)}</option>`).join('');
+ const classOpts=state.classes.map(c=>`<option value="${c.id}" ${edit?.classId===c.id?'selected':''}>${esc(c.name)} · ${esc(c.subject)}</option>`).join('');
+ if(type==='teacher'){title=edit?'Edit teacher':'Add teacher';desc='Register an approved teacher or update a staff record.';fields=`<div class="field"><label>Full name *</label><input name="name" required value="${esc(edit?.name||'')}"></div><div class="field"><label>Email *</label><input name="email" type="email" required value="${esc(edit?.email||'')}"></div><div class="field"><label>Contact number</label><input name="phone" value="${esc(edit?.phone||'')}"></div><div class="field"><label>Subjects</label><input name="subjects" value="${esc(edit?.subjects||'')}"></div><div class="field"><label>Grades</label><input name="grades" value="${esc(edit?.grades||'')}"></div><div class="field"><label>Status</label><select name="status"><option ${edit?.status==='Active'?'selected':''}>Active</option><option ${edit?.status==='Inactive'?'selected':''}>Inactive</option></select></div>`}
+ if(type==='student'){title=edit?'Edit student':'Add student';desc='Create or update a learner record and class enrolment.';fields=`<div class="field"><label>Full name *</label><input name="name" required value="${esc(edit?.name||'')}"></div><div class="field"><label>Email</label><input name="email" type="email" value="${esc(edit?.email||'')}"></div><div class="field"><label>Grade *</label><select name="grade" required>${Array.from({length:12},(_,i)=>`<option ${edit?.grade==='Grade '+(i+1)?'selected':''}>Grade ${i+1}</option>`).join('')}</select></div><div class="field"><label>Class</label><select name="classId"><option value="">Unassigned</option>${classOpts}</select></div><div class="field"><label>Status</label><select name="status"><option ${!edit||edit.status==='Active'?'selected':''}>Active</option><option ${edit?.status==='Inactive'?'selected':''}>Inactive</option></select></div>`}
+ if(type==='class'){title=edit?'Edit class':'Create a class';desc='Set the grade, subject, room and assigned teacher.';fields=`<div class="field"><label>Class name *</label><input name="name" required value="${esc(edit?.name||'')}" placeholder="e.g. Grade 5A"></div><div class="field"><label>Grade *</label><select name="grade" required>${Array.from({length:12},(_,i)=>`<option ${edit?.grade==='Grade '+(i+1)?'selected':''}>Grade ${i+1}</option>`).join('')}</select></div><div class="field"><label>Subject *</label><input name="subject" required value="${esc(edit?.subject||'')}" placeholder="e.g. Mathematics"></div><div class="field"><label>Assigned teacher</label><select name="teacherId"><option value="">Not assigned</option>${teacherOpts}</select></div><div class="field"><label>Room</label><input name="room" value="${esc(edit?.room||'')}"></div>`}
+ if(type==='resource'){title='Add study resource';desc='Add a resource listing and associate it with a grade and class.';fields=`<div class="field"><label>Title *</label><input name="title" required></div><div class="field"><label>Subject *</label><input name="subject" required></div><div class="field"><label>Grade *</label><select name="grade">${Array.from({length:12},(_,i)=>`<option>Grade ${i+1}</option>`).join('')}</select></div><div class="field"><label>Class</label><select name="classId"><option value="">Unassigned</option>${classOpts}</select></div><div class="field"><label>PDF filename (optional)</label><input name="fileName" placeholder="study-guide.pdf"></div>`}
+ if(type==='announcement'){title='New announcement';desc='Publish a notice for the whole school or selected audience.';fields=`<div class="field"><label>Title *</label><input name="title" required></div><div class="field"><label>Message *</label><textarea name="body" rows="4" required></textarea></div><div class="field"><label>Audience</label><select name="audience"><option>Everyone</option><option>Teachers</option><option>Students</option><option>Parents / guardians</option></select></div>`}
+ $('modalContent').innerHTML=`<span class="kicker">Administrator workspace</span><h3>${title}</h3><p>${desc}</p><form id="modalForm">${fields}<div class="modal-actions"><button class="btn primary" type="submit">Save</button><button class="btn outline" type="button" id="cancelModal">Cancel</button></div></form>`;
+ $('modalBackdrop').classList.add('show');$('cancelModal').onclick=closeModal;
+ $('modalForm').onsubmit=async e=>{e.preventDefault();const fd=new FormData(e.target);
+  if(type==='teacher'){const data={name:fd.get('name').trim(),email:fd.get('email').trim(),phone:fd.get('phone').trim(),subjects:fd.get('subjects').trim(),grades:fd.get('grades').trim(),status:fd.get('status')};if(edit)Object.assign(edit,data);else state.teachers.push({id:uid('t'),...data});}
+  if(type==='student'){const data={name:fd.get('name').trim(),email:fd.get('email').trim(),grade:fd.get('grade'),classId:fd.get('classId'),status:fd.get('status')};if(edit)Object.assign(edit,data);else state.students.push({id:uid('s'),...data});}
+  if(type==='class'){const data={name:fd.get('name').trim(),grade:fd.get('grade'),subject:fd.get('subject').trim(),teacherId:fd.get('teacherId'),room:fd.get('room').trim()};if(edit)Object.assign(edit,data);else state.classes.push({id:uid('c'),...data});}
+  if(type==='resource')state.resources.push({id:uid('r'),title:fd.get('title').trim(),subject:fd.get('subject').trim(),grade:fd.get('grade'),classId:fd.get('classId'),fileName:fd.get('fileName').trim(),created:Date.now()});
+  if(type==='announcement')state.announcements.push({id:uid('n'),title:fd.get('title').trim(),body:fd.get('body').trim(),audience:fd.get('audience'),created:Date.now()});
+  const saved=await save();if(!saved){await pullSchoolData(false);renderView(currentView);return;}closeModal();renderView(currentView);notify('Changes saved to Supabase.');
+ };
+}
+
+async function approveApplication(appId){
+ const a=state.applications.find(x=>x.id===appId);
+ if(!a||(a.status||'Pending')!=='Pending')return;
+ const isTeacher=a.role==='Teacher';
+ const msg=isTeacher?('Approve '+a.name+' and add them to the teacher register?'):('Approve '+a.name+' as an Administrator?');
+ if(!confirm(msg))return;
+ a.status='Approved';
+ if(isTeacher && !state.teachers.some(t=>(t.email||'').toLowerCase()===(a.email||'').toLowerCase())){
+  state.teachers.push({id:uid('t'),name:a.name,email:a.email,phone:a.phone||'',subjects:a.subjects||'',grades:a.grades||'',status:'Active'});
+ }
+ if(!await save()){await pullSchoolData(false);return;}
+ renderView(currentView);
+ notify(isTeacher?'Applicant approved and added to the teacher register.':'Administrator application approved.');
+}
+
+async function rejectApplication(appId){
+ const a=state.applications.find(x=>x.id===appId);
+ if(!a||(a.status||'Pending')!=='Pending')return;
+ if(!confirm('Reject this application?'))return;
+ a.status='Rejected';
+ if(!await save()){await pullSchoolData(false);return;}
+ renderView(currentView);
+ notify('Application marked as rejected.');
+}
+
+function detailBox(label,value,full=false){
+ return `<div class="app-detail${full?' full':''}"><small>${esc(label)}</small><span>${value}</span></div>`;
+}
+
+function viewApplication(appId){
+ const a=state.applications.find(x=>x.id===appId);
+ if(!a)return;
+ $('modalContent').innerHTML=`<span class="kicker">${esc(a.role||'Staff')} application</span><h3>${esc(a.name)}</h3><p>Submitted ${a.created?new Date(a.created).toLocaleString():'—'} · Status: <strong>${esc(a.status||'Pending')}</strong></p>
+ <div class="app-detail-grid">
+  ${detailBox('Preferred name',esc(a.preferredName||'—'))}
+  ${detailBox('Email',esc(a.email||'—'))}
+  ${detailBox('Phone',esc(a.phone||'—'))}
+  ${detailBox('South African ID',esc(a.idNumber||'—'))}
+  ${detailBox('Citizenship / eligibility',esc(a.citizenship||'—'))}
+  ${detailBox('Location',esc((a.town?a.town+', ':'')+(a.province||'—')))}
+  ${detailBox('Highest qualification',esc(a.qualification||'—'))}
+  ${detailBox('Institution attended',esc(a.institution||'—'))}
+  ${a.role==='Teacher' ? detailBox('Subjects',esc(a.subjects||'—'))+detailBox('Grades',esc(a.grades||'—')) : detailBox('Administration area',esc(a.adminArea||'—'),true)}
+  ${detailBox('Experience',esc(a.experience||'—'),true)}
+  ${detailBox('Motivation',esc(a.motivation||'—'),true)}
+  ${detailBox('CV / Résumé',a.cvUrl?`<a href="${esc(a.cvUrl)}" target="_blank" rel="noopener">${esc(a.cvName||'Download CV')} ↗</a>`:esc(a.cvName||'No file attached'),true)}
+ </div>
+ <div class="modal-actions">${(a.status||'Pending')==='Pending'?`<button class="btn primary" id="approveInModal">Approve</button><button class="btn danger" id="rejectInModal">Reject</button>`:''}<button class="btn outline" id="cancelModal">Close</button></div>`;
+ $('modalBackdrop').classList.add('show');
+ $('cancelModal').onclick=closeModal;
+ if($('approveInModal'))$('approveInModal').onclick=async()=>{closeModal();await approveApplication(appId)};
+ if($('rejectInModal'))$('rejectInModal').onclick=async()=>{closeModal();await rejectApplication(appId)};
+}
+
+document.addEventListener('click',async e=>{
+ const v=e.target.closest('[data-view]');
+ if(v&&!v.closest('#sideNav')){navigate(v.dataset.view);return}
+ const b=e.target.closest('[data-action]');
+ if(!b)return;
+ const act=b.dataset.action,id=b.dataset.id;
+ if(act==='toggle-profile-edit'){profileEditOpen=!profileEditOpen;renderView('profile');return;}
+ if(act==='modal-teacher')openModal('teacher');
+ if(act==='modal-student')openModal('student');
+ if(act==='modal-class')openModal('class');
+ if(act==='modal-resource')openModal('resource');
+ if(act==='modal-announcement')openModal('announcement');
+ if(act==='refresh-applications'){await receiveLiveUpdates();notify('Applications refreshed.');}
+ if(act==='view-application')viewApplication(id);
+ if(act==='approve-app')approveApplication(id);
+ if(act==='reject-app')rejectApplication(id);
+ if(act==='edit-teacher')openModal('teacher',id);
+ if(act==='edit-student')openModal('student',id);
+ if(act==='edit-class')openModal('class',id);
+ if(act==='toggle-teacher'){const x=state.teachers.find(t=>t.id===id);if(x){x.status=x.status==='Active'?'Inactive':'Active';if(!await save()){await pullSchoolData(false);return;}renderView('teachers');notify('Teacher status updated.')}}
+ if(act==='toggle-student'){const x=state.students.find(s=>s.id===id);if(x){x.status=x.status==='Active'?'Inactive':'Active';if(!await save()){await pullSchoolData(false);return;}renderView('students');notify('Student status updated.')}}
+ if(act==='delete-class'){if(confirm('Delete this class? Student records will become unassigned.')){state.students.forEach(s=>{if(s.classId===id)s.classId=''});state.resources.forEach(r=>{if(r.classId===id)r.classId=''});state.classes=state.classes.filter(c=>c.id!==id);if(!await save()){await pullSchoolData(false);return;}renderView('classes');notify('Class deleted and synced.')}}
+ if(act==='delete-resource'){state.resources=state.resources.filter(r=>r.id!==id);if(!await save()){await pullSchoolData(false);return;}renderView('resources');notify('Resource entry removed.')}
+ if(act==='delete-announcement'){state.announcements=state.announcements.filter(n=>n.id!==id);if(!await save()){await pullSchoolData(false);return;}renderView('announcements')}
+ if(act==='export-all')exportAll();
+});
+
+function filterRows(tableId,q){const term=q.toLowerCase();document.querySelectorAll('#'+tableId+' tbody tr').forEach(tr=>tr.style.display=tr.textContent.toLowerCase().includes(term)?'':'none')}
+function filterRole(tableId,value){document.querySelectorAll('#'+tableId+' tbody tr').forEach(tr=>tr.style.display=value==='all'||tr.dataset.role===value?'':'none')}
+function filterStatus(tableId,value){document.querySelectorAll('#'+tableId+' tbody tr').forEach(tr=>tr.style.display=value==='all'||tr.textContent.includes(value)?'':'none')}
+function filterGrade(tableId,value){document.querySelectorAll('#'+tableId+' tbody tr').forEach(tr=>tr.style.display=value==='all'||tr.dataset.grade===value?'':'none')}
+function exportAll(){const datasets=[['Teachers',state.teachers],['Students',state.students],['Classes',state.classes],['Applications',state.applications]];let lines=[];datasets.forEach(([label,items])=>{lines.push(label);if(items.length){const cols=[...new Set(items.flatMap(o=>Object.keys(o)))];lines.push(cols.join(','));items.forEach(o=>lines.push(cols.map(k=>'"'+String(o[k]??'').replace(/"/g,'""')+'"').join(',')))}lines.push('')});const blob=new Blob([lines.join('\r\n')],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='achievers-academy-admin-overview.csv';a.click();URL.revokeObjectURL(url);notify('School overview exported.')}
+$('globalSearch').addEventListener('keydown',e=>{if(e.key==='Enter'){const term=e.target.value; navigate('students');setTimeout(()=>{const input=document.querySelector('#view-students .toolbar input');if(input){input.value=term;filterRows('studentTable',term)}},30)}});
+
+async function initialiseAdministratorPortal(){
+ $('app').classList.remove('hidden');
+ if(!sb){setSupabaseStatus('Supabase client unavailable','error');const local=readSchoolBridge();if(local)normaliseAdminPayload(local);renderAll();return;}
+ setSupabaseStatus('Connecting to Supabase…');
+ try{
+  const {data,error}=await sb.auth.getSession();
+  if(error)throw error;
+  await enterAdministrator(data.session?.user||null);
+ }catch(err){
+  console.error('Could not initialise administrator workspace:',err);
+  currentUser=null;
+  renderAll();
+  setSupabaseStatus('Dashboard open · Supabase connection error','error');
+  notify(err?.message||'Could not connect to Supabase.');
+ }
+}
+sb?.auth.onAuthStateChange((event,session)=>{
+ if(event==='SIGNED_OUT'){
+  currentUser=null;
+  applyProfileHeader();
+  setSupabaseStatus('Signed out · Development mode','ok');
+ }
+ if(event==='SIGNED_IN'&&session?.user){enterAdministrator(session.user);}
+});
+window.addEventListener('focus',()=>receiveLiveUpdates());
+window.addEventListener('storage',e=>{if(e.key===SCHOOL_BRIDGE_KEY)receiveLiveUpdates()});
+initialiseAdministratorPortal();
+</script>
+</body>
+</html>
