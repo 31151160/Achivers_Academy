@@ -1,0 +1,2127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Achievers Academy | Student Dashboard</title>
+<style>
+:root {
+  --blue:#4169f5;
+  --blue-dark:#284bd0;
+  --lavender:#edf1ff;
+  --background:#f4f6ff;
+  --white:#fff;
+  --text:#192542;
+  --muted:#7885a3;
+  --border:#e7ebf6;
+  --green:#20ae83;
+  --orange:#f3a344;
+  --red:#e66a78;
+  --shadow:0 8px 30px rgba(38,65,130,.06);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  background:var(--background);color:var(--text);
+}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.app{min-height:100vh}
+.sidebar{
+  position:fixed;left:0;top:0;bottom:0;width:255px;
+  background:white;border-right:1px solid var(--border);
+  padding:26px 17px;z-index:10;display:flex;flex-direction:column;
+  overflow-y:auto;
+}
+.brand{display:flex;align-items:center;gap:11px;padding:0 9px 30px}
+.logo{
+  width:42px;height:42px;border-radius:14px;background:var(--blue);
+  display:grid;place-items:center;color:white;font-size:22px;font-weight:900;
+  box-shadow:0 7px 16px #4169f544;
+}
+.brand strong{font-size:15px;letter-spacing:-.5px}
+.brand small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.nav-label{font-size:10px;font-weight:800;color:#a0a9bd;letter-spacing:1.2px;padding:13px 12px 9px}
+.nav-item{
+  display:flex;align-items:center;gap:13px;padding:12px 13px;
+  border-radius:11px;margin:3px 0;color:#687590;font-size:13px;
+  font-weight:650;border:0;background:transparent;width:100%;text-align:left;
+  transition:.2s;
+}
+.nav-item:hover{background:#f3f5ff;color:var(--blue)}
+.nav-item.active{background:#edf1ff;color:var(--blue);font-weight:800}
+.nav-icon{width:20px;text-align:center;font-size:17px}
+.sidebar-bottom{margin-top:auto}
+.help-card{background:linear-gradient(140deg,#4169f5,#7892ff);color:white;padding:17px;border-radius:15px;margin:12px 3px}
+.help-card strong{font-size:13px}
+.help-card p{font-size:11px;line-height:1.5;opacity:.9}
+.help-card button{background:white;color:var(--blue);border:0;border-radius:8px;padding:9px 12px;font-size:11px;font-weight:800}
+.main{margin-left:255px;min-height:100vh}
+.topbar{
+  height:76px;background:#fff;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 35px;position:sticky;top:0;z-index:5;
+}
+.mobile-menu{display:none;border:0;background:white;font-size:22px}
+.search{background:#f6f7fc;border:1px solid var(--border);border-radius:10px;padding:11px 14px;width:260px;outline:none;font-size:12px}
+.top-right{display:flex;align-items:center;gap:19px}
+.notification{position:relative;border:0;background:white;font-size:19px}
+.dot{position:absolute;width:7px;height:7px;border-radius:50%;background:#f16d7d;right:1px;top:1px}
+.profile{display:flex;align-items:center;gap:10px;cursor:pointer}
+.avatar{width:38px;height:38px;background:#e3eaff;color:var(--blue);border-radius:50%;display:grid;place-items:center;font-weight:900}
+.profile strong{font-size:12px;display:block}
+.profile small{font-size:10px;color:var(--muted)}
+.content{padding:30px 35px 55px;max-width:1550px;margin:auto}
+.page{display:none;animation:fade .25s ease}
+.page.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.welcome{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
+.welcome h1{font-size:25px;letter-spacing:-1px;margin:0 0 7px}
+.welcome p{font-size:12px;color:var(--muted);margin:0}
+.date-pill{background:white;border:1px solid var(--border);border-radius:10px;padding:11px 15px;font-size:11px;color:var(--muted)}
+.hero{
+  background:linear-gradient(110deg,#4169f5,#708bff);
+  border-radius:19px;padding:27px 30px;color:white;
+  display:flex;align-items:center;justify-content:space-between;
+  min-height:165px;position:relative;overflow:hidden;margin-bottom:23px;
+}
+.hero:after{content:"";position:absolute;width:240px;height:240px;border:35px solid #ffffff17;border-radius:50%;right:60px;top:-115px}
+.hero h2{font-size:22px;margin:0 0 9px}
+.hero p{font-size:12px;opacity:.9;line-height:1.7;max-width:460px}
+.hero button{border:0;background:white;color:var(--blue);border-radius:9px;padding:11px 17px;font-size:11px;font-weight:800}
+.hero-art{font-size:65px;z-index:1;margin-right:40px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:24px}
+.stat,.panel,.course-card,.task-card{
+  background:white;border:1px solid var(--border);border-radius:15px;
+  box-shadow:var(--shadow);
+}
+.stat{padding:18px}
+.stat-top{display:flex;justify-content:space-between;align-items:center}
+.stat-icon{width:37px;height:37px;border-radius:11px;background:#edf1ff;display:grid;place-items:center;font-size:18px}
+.stat small{color:var(--muted);font-size:11px}
+.stat h2{font-size:25px;margin:13px 0 4px}
+.stat .change{font-size:10px;color:var(--green)}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:27px 0 14px}
+.section-head h2{font-size:16px;margin:0}
+.section-head button{border:0;background:transparent;color:var(--blue);font-size:11px;font-weight:800}
+.dashboard-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:17px}
+.panel{padding:20px}
+.panel h3{font-size:14px;margin:0 0 17px}
+.course{display:flex;align-items:center;gap:13px;padding:13px 0;border-bottom:1px solid #f0f2f8}
+.course:last-child{border:0}
+.course-icon{width:43px;height:43px;border-radius:12px;background:#edf1ff;display:grid;place-items:center;font-size:20px}
+.course-info{flex:1;min-width:0}
+.course-info strong{font-size:12px;display:block}
+.course-info small{font-size:10px;color:var(--muted)}
+.progress{height:6px;background:#edf0f7;border-radius:20px;overflow:hidden;margin-top:8px}
+.progress span{display:block;height:100%;background:var(--blue);border-radius:20px}
+.percent{font-size:11px;font-weight:800;color:var(--blue)}
+.event{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid #f0f2f8}
+.event:last-child{border:0}
+.event-date{width:43px;height:45px;border-radius:10px;background:#edf1ff;color:var(--blue);display:grid;place-items:center;font-size:10px;font-weight:800}
+.event-date b{font-size:17px}
+.event strong{font-size:11px;display:block;margin:3px 0 5px}
+.event small{font-size:10px;color:var(--muted)}
+.quick-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.quick{background:white;border:1px solid var(--border);border-radius:14px;padding:18px;text-align:left;cursor:pointer;transition:.2s}
+.quick:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.quick span{font-size:25px}
+.quick strong{display:block;font-size:12px;margin-top:12px}
+.quick small{font-size:10px;color:var(--muted)}
+.page-heading{margin-bottom:24px}
+.page-heading h1{font-size:24px;margin:0 0 8px}
+.page-heading p{font-size:12px;color:var(--muted);margin:0}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.course-card{padding:19px}
+.card-icon{width:46px;height:46px;background:#edf1ff;border-radius:13px;display:grid;place-items:center;font-size:23px}
+.course-card h3{font-size:14px;margin:15px 0 7px}
+.course-card p{font-size:11px;line-height:1.6;color:var(--muted)}
+.course-card button,.primary{
+  border:0;background:var(--blue);color:white;border-radius:9px;padding:11px 16px;font-size:12px;font-weight:800;transition:.2s
+}
+.primary:hover{background:var(--blue-dark)}
+.primary:disabled{opacity:.5;cursor:not-allowed}
+.secondary{border:1px solid var(--border);background:white;color:var(--text);border-radius:9px;padding:11px 16px;font-size:12px;font-weight:800}
+.secondary:hover{background:#f5f7ff;border-color:#cfd8f5}
+.tag{display:inline-block;border-radius:20px;padding:5px 9px;font-size:9px;font-weight:800;background:#eaf8f3;color:#17966d}
+.tag.pending{background:#fff3e2;color:#c18125}
+.tag.cancelled{background:#fdecef;color:#c83e4d}
+.table-wrap{overflow-x:auto;background:white;border:1px solid var(--border);border-radius:14px}
+table{border-collapse:collapse;width:100%;min-width:550px}
+th,td{text-align:left;padding:15px 17px;border-bottom:1px solid var(--border);font-size:11px}
+th{background:#f8f9fd;color:var(--muted);font-size:10px}
+td{color:#4c5974}
+.empty{padding:35px;text-align:center;color:var(--muted);font-size:12px}
+
+/* Payment Wizard & Subject Selector */
+.wizard-steps{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 20px}
+.step-pill{padding:7px 12px;border-radius:99px;font-size:11px;font-weight:800;background:#f1f4fc;color:var(--muted);border:1px solid var(--border)}
+.step-pill.active{background:var(--blue);color:white;border-color:var(--blue)}
+.step-pill.done{background:#eaf8f3;color:#17966d;border-color:#bfead9}
+.choice-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:12px 0 18px}
+.choice-card{border:1px solid var(--border);background:#fcfdff;border-radius:12px;padding:15px;text-align:left;transition:.2s}
+.choice-card:hover{border-color:var(--blue);background:#f5f8ff}
+.choice-card.selected{border-color:var(--blue);background:#edf1ff;box-shadow:0 0 0 3px #4169f518}
+.choice-card strong{display:block;font-size:13px;margin-bottom:4px}
+.choice-card small{display:block;font-size:11px;color:var(--muted);line-height:1.45}
+.subjects-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 16px}
+.subject-option{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--border);background:#fcfdff;border-radius:11px;padding:11px 13px;font-size:12px;font-weight:700;cursor:pointer;transition:.2s}
+.subject-option:hover{border-color:var(--blue);background:#f5f8ff}
+.subject-option.checked{border-color:var(--blue);background:#edf1ff;color:var(--blue)}
+.subject-option input{accent-color:var(--blue);width:15px;height:15px}
+.calc-box{background:#f8faff;border:1px solid var(--border);border-radius:13px;padding:16px 18px;margin:14px 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.calc-box strong{font-size:18px;color:var(--blue)}
+.gateway-box{border:1px solid #d5e1ff;background:#f8faff;border-radius:14px;padding:18px;margin:14px 0}
+.app-card{border:1px solid var(--border);background:#fafbff;border-radius:12px;padding:14px 16px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+
+/* Profile Form & Saved View Styling */
+.profile-box{display:flex;gap:22px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:25px;border-bottom:1px solid var(--border)}
+.profile-box-left{display:flex;gap:20px;align-items:center}
+.profile-box-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.big-avatar{width:75px;height:75px;border-radius:22px;background:#e8edff;color:var(--blue);display:grid;place-items:center;font-size:30px;font-weight:900;flex-shrink:0}
+.profile-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.chip{background:#edf1ff;color:var(--blue);border:1px solid #d5e1ff;padding:4px 10px;border-radius:99px;font-size:11px;font-weight:700}
+.profile-form-body,.profile-details-body{padding:10px 25px 30px}
+.profile-details-body{display:none}
+.profile-details-body.active{display:block}
+.profile-form-body.hidden{display:none}
+.details-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:12px}
+.detail-item{background:#f8faff;border:1px solid var(--border);border-radius:12px;padding:13px 15px}
+.detail-item.full-width{grid-column:1 / -1}
+.detail-label{display:block;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:5px}
+.detail-value{font-size:12px;font-weight:700;color:var(--text);line-height:1.5;word-break:break-word}
+.form-section-title{
+  font-size:12px;font-weight:800;color:var(--blue);text-transform:uppercase;
+  letter-spacing:.9px;margin:26px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--border);
+}
+.form-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.field-group{display:flex;flex-direction:column}
+.notice{padding:15px;background:#edf1ff;border-radius:11px;font-size:11px;color:#4960a4;line-height:1.6;margin-bottom:15px}
+input.field,select.field,textarea.field{
+  width:100%;padding:11px 12px;border:1px solid var(--border);border-radius:9px;
+  outline:none;margin:6px 0 12px;background:#fcfdff;color:var(--text);font-size:12px;
+}
+input.field:focus,select.field:focus,textarea.field:focus{
+  border-color:var(--blue);background:white;box-shadow:0 0 0 3px #4169f518;
+}
+label{font-size:11px;font-weight:700;color:#3c4866}
+.toast{position:fixed;bottom:25px;right:25px;background:#192542;color:white;padding:14px 19px;border-radius:10px;font-size:12px;z-index:30;display:none;box-shadow:var(--shadow)}
+footer{text-align:center;padding:35px 10px;color:var(--muted);font-size:10px}
+@media(max-width:1050px){.stats{grid-template-columns:repeat(2,1fr)}.cards,.subjects-grid{grid-template-columns:repeat(2,1fr)}.form-grid-3,.details-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){
+ .sidebar{transform:translateX(-100%);transition:.25s;box-shadow:var(--shadow)}
+ .sidebar.open{transform:translateX(0)}
+ .main{margin-left:0}
+ .topbar{padding:0 16px;height:65px}
+ .mobile-menu{display:block}
+ .search{width:150px}
+ .profile .details{display:none}
+ .content{padding:23px 16px}
+ .welcome{align-items:flex-start;gap:10px}
+ .welcome h1{font-size:21px}
+ .date-pill{font-size:9px;padding:9px}
+ .hero{padding:23px 20px}
+ .hero-art{display:none}
+ .dashboard-grid{grid-template-columns:1fr}
+ .quick-grid{grid-template-columns:repeat(2,1fr)}
+ .cards,.choice-grid,.subjects-grid{grid-template-columns:1fr}
+ .stats{gap:10px}
+ .stat{padding:14px}
+ .stat h2{font-size:21px}
+ .form-grid-2,.form-grid-3,.details-grid{grid-template-columns:1fr}
+ .profile-box{padding:18px}
+ .profile-form-body,.profile-details-body{padding:10px 18px 24px}
+}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar" id="sidebar">
+  <div class="brand">
+    <div class="logo">A</div>
+    <div><strong>ACHIEVERS ACADEMY</strong><small>STUDENT LEARNING PORTAL</small></div>
+  </div>
+  <div class="nav-label">MAIN MENU</div>
+  <button class="nav-item active" data-page="dashboard"><span class="nav-icon">⌂</span> Dashboard</button>
+  <button class="nav-item" data-page="guides"><span class="nav-icon">📚</span> Study Guide Library</button>
+  <button class="nav-item" data-page="classes"><span class="nav-icon">🎓</span> My Classes</button>
+  <button class="nav-item" data-page="timetable"><span class="nav-icon">▦</span> Class Timetable</button>
+  <div class="nav-label">ACADEMIC</div>
+  <button class="nav-item" data-page="assignments"><span class="nav-icon">📝</span> Assignments & Tests</button>
+  <button class="nav-item" data-page="progress"><span class="nav-icon">📈</span> My Progress</button>
+  <div class="nav-label">SUPPORT & ACCOUNT</div>
+  <button class="nav-item" data-page="mentorship"><span class="nav-icon">🤝</span> Mentorship</button>
+  <button class="nav-item" data-page="payments"><span class="nav-icon">💳</span> Payments</button>
+  <button class="nav-item" data-page="profile"><span class="nav-icon">👤</span> My Profile</button>
+  <div class="sidebar-bottom">
+    <div class="help-card"><strong>Need some help?</strong><p>Our academy support team is here to assist you with your learning journey.</p><button onclick="notify('Please contact the academy support team.')">Get support</button></div>
+    <button class="nav-item" onclick="logout()"><span class="nav-icon">↪</span> Sign out</button>
+  </div>
+</aside>
+
+<main class="main">
+<header class="topbar">
+  <div style="display:flex;align-items:center;gap:13px">
+    <button class="mobile-menu" onclick="toggleSidebar()">☰</button>
+    <input class="search" id="globalSearch" placeholder="⌕  Search dashboard..." onkeydown="if(event.key==='Enter')searchDashboard()">
+  </div>
+  <div class="top-right">
+    <button class="notification" onclick="notify('You are all caught up!')">♧<span class="dot"></span></button>
+    <div class="profile" onclick="showPage('profile')" title="Open My Profile">
+      <div class="avatar" id="topAvatar">S</div>
+      <div class="details"><strong id="topName">Student Name</strong><small id="topGrade">Grade 12 Student</small></div>
+    </div>
+  </div>
+</header>
+
+<div class="content">
+
+<section class="page active" id="page-dashboard">
+ <div class="welcome">
+  <div><h1>Welcome back, <span id="welcomeName">Student</span>! 👋</h1><p>Ready to make today a successful learning day?</p></div>
+  <div class="date-pill" id="todayDate">Today</div>
+ </div>
+ <div class="hero">
+  <div><h2>Your future starts with what you learn today.</h2><p>Stay consistent, complete your learning activities and keep moving towards your academic goals. Every lesson brings you one step closer.</p><button onclick="showPage('guides')">Explore study guides →</button></div>
+  <div class="hero-art">🎓</div>
+ </div>
+ <div class="stats">
+  <div class="stat"><div class="stat-top"><small>Enrolled subjects</small><span class="stat-icon">📚</span></div><h2 id="statSubjects">0</h2><span class="change">Your learning subjects</span></div>
+  <div class="stat"><div class="stat-top"><small>Completed lessons</small><span class="stat-icon">✅</span></div><h2 id="statCompletedLessons">12</h2><span class="change">Keep up the good work</span></div>
+  <div class="stat"><div class="stat-top"><small>Assignments</small><span class="stat-icon">📝</span></div><h2 id="statAssignmentsCount">3</h2><span class="change">Active & upcoming tasks</span></div>
+  <div class="stat"><div class="stat-top"><small>Learning progress</small><span class="stat-icon">📈</span></div><h2 id="statProgressPct">68%</h2><span class="change" id="statProgressSub">Academic progress</span></div>
+ </div>
+ <div class="section-head"><h2>Quick access</h2></div>
+ <div class="quick-grid">
+  <button class="quick" onclick="showPage('guides')"><span>📖</span><strong>Study guides</strong><small>Find learning resources</small></button>
+  <button class="quick" onclick="showPage('classes')"><span>🎓</span><strong>My classes</strong><small>Explore your subjects</small></button>
+  <button class="quick" onclick="showPage('assignments')"><span>📝</span><strong>Assignments</strong><small>Check your tasks</small></button>
+  <button class="quick" onclick="showPage('profile')"><span>👤</span><strong>My profile</strong><small>Update student details</small></button>
+ </div>
+ <div class="dashboard-grid">
+  <div>
+   <div class="section-head"><h2>My learning progress</h2><button onclick="showPage('progress')">View details →</button></div>
+   <div class="panel" id="dashboardCourses">
+    <div class="course"><div class="course-icon">➗</div><div class="course-info"><strong>Mathematics</strong><small>Grade 12 · Sample subject</small><div class="progress"><span style="width:75%"></span></div></div><span class="percent">75%</span></div>
+    <div class="course"><div class="course-icon">🧪</div><div class="course-info"><strong>Physical Sciences</strong><small>Grade 12 · Sample subject</small><div class="progress"><span style="width:60%"></span></div></div><span class="percent">60%</span></div>
+    <div class="course"><div class="course-icon">📚</div><div class="course-info"><strong>English</strong><small>Grade 12 · Sample subject</small><div class="progress"><span style="width:85%"></span></div></div><span class="percent">85%</span></div>
+   </div>
+  </div>
+  <div>
+   <div class="section-head"><h2>Upcoming activities & notices</h2><button onclick="showPage('timetable')">Full timetable →</button></div>
+   <div class="panel" id="dashboardUpcoming">
+    <div class="event"><div class="event-date"><b>18</b> DEC</div><div><strong>Mathematics revision</strong><small>Online class · 16:00</small></div></div>
+    <div class="event"><div class="event-date"><b>19</b> DEC</div><div><strong>Science practice</strong><small>Study session · 14:00</small></div></div>
+    <div class="event"><div class="event-date"><b>21</b> DEC</div><div><strong>English assignment</strong><small>Submission deadline</small></div></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="page" id="page-guides">
+ <div class="page-heading"><h1>Study Guide Library 📚</h1><p>Your learning resources, notes and revision materials synced with the teacher workspace.</p></div>
+ <div class="notice" id="guidesNotice">Study guides shared by your teachers appear here automatically when connected via Supabase or local school bridge.</div>
+ <div class="cards" id="guidesGrid">
+  <article class="course-card"><div class="card-icon">📘</div><h3>Mathematics</h3><p>Revision notes, examples, formulas and practice exercises.</p><button onclick="notify('Study guide synced with teacher library.')">Open resources →</button></article>
+  <article class="course-card"><div class="card-icon">🧪</div><h3>Physical Sciences</h3><p>Physics, chemistry, explanations and revision notes.</p><button onclick="notify('Study guide synced with teacher library.')">Open resources →</button></article>
+  <article class="course-card"><div class="card-icon">📚</div><h3>English</h3><p>Language, comprehension, literature and writing.</p><button onclick="notify('Study guide synced with teacher library.')">Open resources →</button></article>
+  <article class="course-card"><div class="card-icon">🌍</div><h3>Geography</h3><p>Maps, climate, geographical concepts and revision.</p><button onclick="notify('Study guide synced with teacher library.')">Open resources →</button></article>
+  <article class="course-card"><div class="card-icon">🧬</div><h3>Life Sciences</h3><p>Biology topics, diagrams and examination preparation.</p><button onclick="notify('Study guide synced with teacher library.')">Open resources →</button></article>
+  <article class="course-card"><div class="card-icon">📊</div><h3>Accounting</h3><p>Financial statements, concepts and practical exercises.</p><button onclick="notify('Study guide synced with teacher library.')">Open resources →</button></article>
+ </div>
+</section>
+
+<section class="page" id="page-classes">
+ <div class="page-heading"><h1>My Classes 🎓</h1><p>View the subjects, assigned teachers, and online learning programmes you are taking.</p></div>
+ <div class="notice" id="classesNotice">Your enrolled classes will appear here once your PayFast payment is completed and confirmed.</div>
+ <div class="cards" id="classesGrid">
+  <article class="course-card"><div class="card-icon">➗</div><span class="tag pending">Not paid yet</span><h3>Mathematics</h3><p>Complete subject payment in the Payments section to activate your teacher.</p><button onclick="showPage('payments')">Go to Payments</button></article>
+  <article class="course-card"><div class="card-icon">🧪</div><span class="tag pending">Not paid yet</span><h3>Physical Sciences</h3><p>Complete subject payment in the Payments section to activate your teacher.</p><button onclick="showPage('payments')">Go to Payments</button></article>
+  <article class="course-card"><div class="card-icon">📚</div><span class="tag pending">Not paid yet</span><h3>English</h3><p>Complete subject payment in the Payments section to activate your teacher.</p><button onclick="showPage('payments')">Go to Payments</button></article>
+ </div>
+</section>
+
+<section class="page" id="page-timetable">
+ <div class="page-heading"><h1>Class Timetable 🗓️</h1><p>Keep track of your upcoming online classes, teacher timetable slots, and study sessions.</p></div>
+ <div class="notice" id="timetableNotice">Shows your class schedule and any timetable slots published from the teacher workspace.</div>
+ <div class="table-wrap"><table><thead><tr><th>DAY</th><th>SUBJECT</th><th>TIME</th><th>ACTIVITY / ROOM</th><th>STATUS</th></tr></thead><tbody id="timetableBody">
+ <tr><td>Monday</td><td>Mathematics</td><td>16:00</td><td>Online lesson</td><td><span class="tag">Scheduled</span></td></tr>
+ <tr><td>Tuesday</td><td>Physical Sciences</td><td>15:00</td><td>Online lesson</td><td><span class="tag">Scheduled</span></td></tr>
+ <tr><td>Wednesday</td><td>English</td><td>16:00</td><td>Group revision</td><td><span class="tag">Scheduled</span></td></tr>
+ <tr><td>Thursday</td><td>Mathematics</td><td>16:00</td><td>Practice session</td><td><span class="tag pending">Upcoming</span></td></tr>
+ </tbody></table></div>
+</section>
+
+<section class="page" id="page-assignments">
+ <div class="page-heading"><h1>Assignments & Tests 📝</h1><p>Organise your academic tasks and keep track of deadlines published by teachers.</p></div>
+ <div class="notice" id="assignmentsNotice">Active assignments and teacher announcements sync here automatically.</div>
+ <div class="table-wrap"><table><thead><tr><th>ASSIGNMENT</th><th>SUBJECT</th><th>DUE DATE</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody id="assignmentsBody">
+ <tr><td>Algebra exercises</td><td>Mathematics</td><td>21 December</td><td><span class="tag pending">Pending</span></td><td><button class="secondary" onclick="notify('Assignment opened.')">Open</button></td></tr>
+ <tr><td>Physics revision</td><td>Sciences</td><td>23 December</td><td><span class="tag pending">Pending</span></td><td><button class="secondary" onclick="notify('Assignment opened.')">Open</button></td></tr>
+ <tr><td>Essay writing</td><td>English</td><td>27 December</td><td><span class="tag">Completed</span></td><td><button class="secondary" onclick="notify('Assignment details viewed.')">View</button></td></tr>
+ </tbody></table></div>
+ <div class="panel" style="margin-top:18px">
+  <h3>Teacher Announcements</h3>
+  <div id="studentAnnouncementsList"><div class="empty">No teacher announcements yet.</div></div>
+ </div>
+</section>
+
+<section class="page" id="page-progress">
+ <div class="page-heading"><h1>My Academic Progress 📈</h1><p>Understand your learning journey, recorded marks, and areas to improve.</p></div>
+ <div class="stats">
+  <div class="stat"><small>Overall progress</small><h2 id="progressOverall">68%</h2><span class="change" id="progressOverallSub">Based on recorded marks & lessons</span></div>
+  <div class="stat"><small>Lessons completed</small><h2 id="progressLessons">12</h2><span class="change">Demonstration figure</span></div>
+  <div class="stat"><small>Study hours</small><h2 id="progressHours">24</h2><span class="change">Demonstration figure</span></div>
+  <div class="stat"><small>Subjects</small><h2 id="progressSubjects">3</h2><span class="change">Active subjects</span></div>
+ </div>
+ <div class="panel" id="progressSubjectList"><h3>Subject progress</h3>
+  <div class="course"><div class="course-icon">➗</div><div class="course-info"><strong>Mathematics</strong><div class="progress"><span style="width:75%"></span></div></div><span class="percent">75%</span></div>
+  <div class="course"><div class="course-icon">🧪</div><div class="course-info"><strong>Physical Sciences</strong><div class="progress"><span style="width:60%"></span></div></div><span class="percent">60%</span></div>
+  <div class="course"><div class="course-icon">📚</div><div class="course-info"><strong>English</strong><div class="progress"><span style="width:85%"></span></div></div><span class="percent">85%</span></div>
+ </div>
+</section>
+
+<section class="page" id="page-mentorship">
+ <div class="page-heading"><h1>One-on-One Mentorship 🤝</h1><p>Get additional guidance and individual academic support. Applications sync directly with Supabase (<code>mentorship_requests</code>) for the teacher dashboard.</p></div>
+ <div class="hero"><div><h2>Personal guidance. Greater confidence.</h2><p>Apply for individual mentorship to receive focused support with your studies, goals and academic challenges.</p><button onclick="toggleMentorshipForm(true)">Apply for mentorship</button></div><div class="hero-art">🌟</div></div>
+
+ <div class="panel" id="mentorshipFormPanel" style="display:none;margin-bottom:20px">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px">
+   <h3 style="margin:0">Mentorship Application Form</h3>
+   <button class="secondary" type="button" onclick="toggleMentorshipForm(false)">Close Form</button>
+  </div>
+  <p style="font-size:11px;color:var(--muted);margin:0 0 14px">Tell us about your subject, current marks, learning style, and availability so we can match you with the right mentor.</p>
+  <form id="mentorshipForm" onsubmit="event.preventDefault();submitMentorshipApplication()">
+   <div class="form-grid-2">
+    <div class="field-group">
+     <label for="mentorSubject">Subject Needed for Mentorship *</label>
+     <select class="field" id="mentorSubject" required onchange="populateAvailableTeachers()">
+      <option value="">Select subject</option>
+      <option value="Mathematics">Mathematics</option>
+      <option value="Physical Sciences">Physical Sciences</option>
+      <option value="English">English</option>
+      <option value="Life Sciences">Life Sciences</option>
+      <option value="Accounting">Accounting</option>
+      <option value="Geography">Geography</option>
+      <option value="Natural Sciences">Natural Sciences</option>
+     </select>
+    </div>
+    <div class="field-group">
+     <label for="mentorTeacher">Available Teachers for Subject *</label>
+     <select class="field" id="mentorTeacher" required>
+      <option value="">Choose a subject first</option>
+     </select>
+    </div>
+   </div>
+   <div id="teacherAvailabilityNotice" class="notice" style="display:none"></div>
+
+   <div class="form-grid-3">
+    <div class="field-group">
+     <label for="mentorGrade">Current Grade / Level *</label>
+     <select class="field" id="mentorGrade" required>
+      <option value="">Select grade</option>
+      <option value="Grade 4–7 (Primary)">Grade 4–7 (Primary)</option>
+      <option value="Grade 8">Grade 8</option>
+      <option value="Grade 9">Grade 9</option>
+      <option value="Grade 10">Grade 10</option>
+      <option value="Grade 11">Grade 11</option>
+      <option value="Grade 12">Grade 12</option>
+      <option value="Matric Rewrite">Matric Rewrite</option>
+     </select>
+    </div>
+    <div class="field-group">
+     <label for="mentorCurrentMark">Current Subject Mark / Average *</label>
+     <select class="field" id="mentorCurrentMark" required>
+      <option value="">Select current mark range</option>
+      <option value="Below 40% (Need urgent help)">Below 40% (Need urgent help)</option>
+      <option value="40% – 49%">40% – 49%</option>
+      <option value="50% – 59%">50% – 59%</option>
+      <option value="60% – 74%">60% – 74%</option>
+      <option value="75%+ (Aiming for distinctions)">75%+ (Aiming for distinctions)</option>
+     </select>
+    </div>
+    <div class="field-group">
+     <label for="mentorFormat">Preferred Session Format *</label>
+     <select class="field" id="mentorFormat" required>
+      <option value="">Select format</option>
+      <option value="Online Video Call (Zoom / Meet)">Online Video Call (Zoom / Meet)</option>
+      <option value="Voice Call + Shared Notes">Voice Call + Shared Notes</option>
+      <option value="WhatsApp / Chat Support">WhatsApp / Chat Support</option>
+      <option value="In-Person (If available)">In-Person (If available)</option>
+     </select>
+    </div>
+   </div>
+
+   <div class="form-grid-2">
+    <div class="field-group">
+     <label for="mentorSchedule">Preferred Day & Time *</label>
+     <input class="field" id="mentorSchedule" required placeholder="e.g. Wednesdays & Fridays, 16:30">
+    </div>
+    <div class="field-group">
+     <label for="mentorFrequency">How Often Do You Need Sessions? *</label>
+     <select class="field" id="mentorFrequency" required>
+      <option value="">Select frequency</option>
+      <option value="Once a week">Once a week</option>
+      <option value="Twice a week">Twice a week</option>
+      <option value="Three times a week">Three times a week</option>
+      <option value="Exam revision only">Exam revision only</option>
+     </select>
+    </div>
+   </div>
+
+   <div class="form-grid-2">
+    <div class="field-group">
+     <label for="mentorGoal">Main Focus / Academic Goal *</label>
+     <input class="field" id="mentorGoal" required placeholder="e.g. Pass term tests, improve by 15%, university entry">
+    </div>
+    <div class="field-group">
+     <label for="mentorLearningStyle">How Do You Learn Best? *</label>
+     <select class="field" id="mentorLearningStyle" required>
+      <option value="">Select learning style</option>
+      <option value="Step-by-step worked examples">Step-by-step worked examples</option>
+      <option value="Past exam paper practice">Past exam paper practice</option>
+      <option value="Visual diagrams & summaries">Visual diagrams & summaries</option>
+      <option value="Interactive Q&A discussion">Interactive Q&A discussion</option>
+     </select>
+    </div>
+   </div>
+
+   <div class="field-group">
+    <label for="mentorTopics">Specific Topics or Chapters You Are Struggling With *</label>
+    <textarea class="field" id="mentorTopics" rows="2" required placeholder="e.g. Algebraic equations, Newton's laws, essay structure, trigonometry..."></textarea>
+   </div>
+
+   <div class="field-group">
+    <label for="mentorNotes">Parent/Guardian Contact or Extra Notes (Optional)</label>
+    <input class="field" id="mentorNotes" placeholder="e.g. Guardian phone number, upcoming test date, or special requests">
+   </div>
+
+   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px">
+    <button class="primary" type="submit" id="submitMentorshipBtn">Submit Mentorship Application ✓</button>
+   </div>
+  </form>
+ </div>
+
+ <div class="panel"><h3>My mentorship applications</h3><div id="mentorshipApplicationsList"><div class="empty">You have no mentorship applications displayed yet.</div></div></div>
+</section>
+
+<section class="page" id="page-payments">
+ <div class="page-heading"><h1>My Payments 💳</h1><p>Pay per subject (<strong>R150 per subject</strong>, minimum <strong>2 subjects</strong>) via <strong>PayFast</strong>. Teacher connections activate only after confirmed payment.</p></div>
+
+ <div class="stats">
+  <div class="stat"><small>Per subject fee</small><h2>R150</h2><span class="change">2+ subjects required</span></div>
+  <div class="stat"><small>Current total</small><h2 id="paymentTotalStat">R0</h2><span class="change" id="paymentCountStat">0 subjects selected</span></div>
+  <div class="stat"><small>Teacher connection</small><h2 id="teacherConnStat" style="font-size:17px">Inactive</h2><span class="change" id="teacherConnSub">Activates only after payment succeeds</span></div>
+ </div>
+
+ <div class="panel" id="paymentFlowPanel">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+   <h3 style="margin:0">PayFast Subject Payment</h3>
+   <button class="primary" type="button" id="startPaymentBtn" onclick="startPaymentWizard()">Start Subject Payment</button>
+  </div>
+
+  <div class="wizard-steps" id="paymentStepsBar">
+   <span class="step-pill active" data-step="1">1. School Level</span>
+   <span class="step-pill" data-step="2">2. Stream</span>
+   <span class="step-pill" data-step="3">3. Subjects (2+ @ R150)</span>
+   <span class="step-pill" data-step="4">4. PayFast Checkout</span>
+  </div>
+
+  <div id="payStep1" class="pay-step">
+   <label>Step 1: Are you in Primary School or High School?</label>
+   <div class="choice-grid">
+    <button type="button" class="choice-card" id="schoolTypePrimary" onclick="selectSchoolType('Primary School')">
+     <strong>🏫 Primary School</strong>
+     <small>Grades R–7 · Foundational & Intermediate learning</small>
+    </button>
+    <button type="button" class="choice-card" id="schoolTypeHigh" onclick="selectSchoolType('High School')">
+     <strong>🎓 High School</strong>
+     <small>Grades 8–12 & Matric · Senior & FET subject streams</small>
+    </button>
+   </div>
+   <div style="display:flex;gap:10px;justify-content:flex-end">
+    <button type="button" class="primary" onclick="goPaymentStep(2)">Next: Choose Stream →</button>
+   </div>
+  </div>
+
+  <div id="payStep2" class="pay-step" style="display:none">
+   <label for="payStreamSelect">Step 2: Select your academic stream (<span id="streamSchoolLabel"></span>)</label>
+   <select class="field" id="payStreamSelect" onchange="updateStreamSelection()">
+    <option value="">Choose a stream</option>
+   </select>
+   <div style="display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap">
+    <button type="button" class="secondary" onclick="goPaymentStep(1)">← Back</button>
+    <button type="button" class="primary" onclick="goPaymentStep(3)">Next: Choose Subjects (2+) →</button>
+   </div>
+  </div>
+
+  <div id="payStep3" class="pay-step" style="display:none">
+   <label>Step 3: Choose at least <strong>2 subjects</strong> (R150 per subject)</label>
+   <div class="subjects-grid" id="paymentSubjectsGrid"></div>
+   <div class="calc-box">
+    <div>
+     <div style="font-size:11px;color:var(--muted)">Calculation: <span id="calcFormulaText">R150 × 0 subjects</span></div>
+     <div id="minSubjectHint" style="font-size:11px;color:#c18125;font-weight:700;margin-top:3px">Select at least 2 subjects to continue.</div>
+    </div>
+    <strong id="calcTotalAmount">R0</strong>
+   </div>
+   <div style="display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap">
+    <button type="button" class="secondary" onclick="goPaymentStep(2)">← Back</button>
+    <button type="button" class="primary" id="toGatewayBtn" onclick="goPaymentStep(4)" disabled>Proceed to PayFast →</button>
+   </div>
+  </div>
+
+  <div id="payStep4" class="pay-step" style="display:none">
+   <div class="gateway-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px">
+     <div>
+      <strong style="font-size:14px">PayFast Secure Checkout (ZAR)</strong>
+      <div style="font-size:11px;color:var(--muted)" id="gatewaySummaryLine"></div>
+      <div style="font-size:10px;color:var(--blue);margin-top:3px" id="payfastEnvBadge">Mode: PayFast Sandbox</div>
+     </div>
+     <div style="font-size:20px;font-weight:900;color:var(--blue)" id="gatewayPayableTotal">R0</div>
+    </div>
+    <div class="form-grid-2">
+     <div class="field-group">
+      <label for="gatewayEmail">Buyer Email for PayFast Receipt *</label>
+      <input class="field" id="gatewayEmail" type="email" required placeholder="student@example.com">
+     </div>
+     <div class="field-group">
+      <label for="gatewayRef">Student / Payer Name *</label>
+      <input class="field" id="gatewayRef" required placeholder="e.g. Student or Guardian name">
+     </div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-top:8px">
+     <button type="button" class="secondary" onclick="goPaymentStep(3)">← Back to Subjects</button>
+     <button type="button" class="primary" id="completeGatewayBtn" onclick="submitPayFastCheckout()">Proceed to PayFast Checkout ↗</button>
+    </div>
+   </div>
+  </div>
+ </div>
+
+ <div class="panel" style="margin-top:18px">
+  <h3>Payment history</h3>
+  <div id="paymentHistoryList"><div class="empty">No payment records available.</div></div>
+ </div>
+</section>
+
+<section class="page" id="page-profile">
+ <div class="page-heading"><h1>My Student Profile 👤</h1><p>Complete or review your personal, location, school, and guardian details so we can support your learning journey.</p></div>
+ <div class="panel">
+  <div class="profile-box">
+   <div class="profile-box-left">
+    <div class="big-avatar" id="bigAvatar">S</div>
+    <div>
+     <h2 id="profileName" style="font-size:18px;margin:0 0 4px">Student Name</h2>
+     <p id="profileSubtitle" style="font-size:11px;color:var(--muted);margin:0">Achievers Academy student</p>
+     <div class="profile-chips" id="profileChips"></div>
+    </div>
+   </div>
+   <div class="profile-box-right">
+    <button class="secondary" type="button" id="editProfileBtn" onclick="openProfileEditor()" style="display:none">✏️ Edit Profile</button>
+    <span class="tag pending" id="profileCompletionTag">Profile Incomplete</span>
+   </div>
+  </div>
+
+  <div class="profile-details-body" id="profileDetailsView">
+   <div class="notice" style="margin-top:18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+    <span>Your profile details are saved below. Click <strong>Edit Profile</strong> anytime to update any information.</span>
+    <button class="secondary" type="button" onclick="openProfileEditor()">Edit Details</button>
+   </div>
+   <div id="profileDetailsContent"></div>
+  </div>
+
+  <form class="profile-form-body" id="profileForm" onsubmit="event.preventDefault();saveProfile()">
+   <div class="notice" style="margin-top:18px">Please fill in every detail below—even small details help us verify your student record, match your grade syllabus, and connect you to your local study support.</div>
+
+   <div class="form-section-title">1. Personal & Identity Details</div>
+   <div class="form-grid-2">
+    <div class="field-group">
+     <label for="studentName">Full Legal Name (First & Surname) *</label>
+     <input class="field" id="studentName" required placeholder="e.g. Thabo Mokoena">
+    </div>
+    <div class="field-group">
+     <label for="studentPreferredName">Preferred / Nickname</label>
+     <input class="field" id="studentPreferredName" placeholder="e.g. Thabo">
+    </div>
+   </div>
+
+   <div class="form-grid-3">
+    <div class="field-group">
+     <label for="studentIdNumber">SA ID Number / Passport Number *</label>
+     <input class="field" id="studentIdNumber" required maxlength="20" placeholder="e.g. 0805145123084">
+    </div>
+    <div class="field-group">
+     <label for="studentDob">Date of Birth *</label>
+     <input class="field" id="studentDob" type="date" required>
+    </div>
+    <div class="field-group">
+     <label for="studentGender">Gender *</label>
+     <select class="field" id="studentGender" required>
+      <option value="">Select gender</option>
+      <option value="Female">Female</option>
+      <option value="Male">Male</option>
+      <option value="Non-binary">Non-binary</option>
+      <option value="Prefer not to say">Prefer not to say</option>
+     </select>
+    </div>
+   </div>
+
+   <div class="form-grid-2">
+    <div class="field-group">
+     <label for="studentNationality">Nationality / Citizenship *</label>
+     <input class="field" id="studentNationality" required value="South African" placeholder="e.g. South African">
+    </div>
+    <div class="field-group">
+     <label for="studentLanguage">Home / Preferred Language *</label>
+     <select class="field" id="studentLanguage" required>
+      <option value="">Select home language</option>
+      <option value="English">English</option>
+      <option value="isiZulu">isiZulu</option>
+      <option value="isiXhosa">isiXhosa</option>
+      <option value="Afrikaans">Afrikaans</option>
+      <option value="Sepedi">Sepedi</option>
+      <option value="Setswana">Setswana</option>
+      <option value="Sesotho">Sesotho</option>
+      <option value="Xitsonga">Xitsonga</option>
+      <option value="siSwati">siSwati</option>
+      <option value="Tshivenda">Tshivenda</option>
+      <option value="isiNdebele">isiNdebele</option>
+      <option value="Other">Other</option>
+     </select>
+    </div>
+   </div>
+
+   <div class="form-section-title">2. Student Contact Details</div>
+   <div class="form-grid-3">
+    <div class="field-group">
+     <label for="studentEmail">Email Address *</label>
+     <input class="field" id="studentEmail" type="email" required placeholder="you@example.com">
+    </div>
+    <div class="field-group">
+     <label for="studentPhone">Primary Cellphone Number *</label>
+     <input class="field" id="studentPhone" type="tel" required placeholder="e.g. 072 123 4567">
+    </div>
+    <div class="field-group">
+     <label for="studentWhatsapp">WhatsApp Number (if different)</label>
+     <input class="field" id="studentWhatsapp" type="tel" placeholder="e.g. 072 123 4567">
+    </div>
+   </div>
+
+   <div class="form-section-title">3. Location & Where You Are From</div>
+   <div class="form-grid-3">
+    <div class="field-group">
+     <label for="studentProvince">Province *</label>
+     <select class="field" id="studentProvince" required>
+      <option value="">Select province</option>
+      <option value="Gauteng">Gauteng</option>
+      <option value="Western Cape">Western Cape</option>
+      <option value="KwaZulu-Natal">KwaZulu-Natal</option>
+      <option value="Eastern Cape">Eastern Cape</option>
+      <option value="Limpopo">Limpopo</option>
+      <option value="Mpumalanga">Mpumalanga</option>
+      <option value="North West">North West</option>
+      <option value="Free State">Free State</option>
+      <option value="Northern Cape">Northern Cape</option>
+     </select>
+    </div>
+    <div class="field-group">
+     <label for="studentCity">City / Town / Municipality *</label>
+     <input class="field" id="studentCity" required placeholder="e.g. Pretoria / Johannesburg / Cape Town">
+    </div>
+    <div class="field-group">
+     <label for="studentSubCity">Sub-city / Suburb / Township / Village *</label>
+     <input class="field" id="studentSubCity" required placeholder="e.g. Soshanguve / Sandton / Khayelitsha">
+    </div>
+   </div>
+
+   <div class="form-grid-2">
+    <div class="field-group">
+     <label for="studentStreet">Street Address / Stand / Section / Ext *</label>
+     <input class="field" id="studentStreet" required placeholder="e.g. 42 Jacob Mare Street, Ext 4">
+    </div>
+    <div class="field-group">
+     <label for="studentPostalCode">Postal Code *</label>
+     <input class="field" id="studentPostalCode" required maxlength="10" placeholder="e.g. 0002">
+    </div>
+   </div>
+
+   <div class="form-section-title">4. School & Academic Information</div>
+   <div class="form-grid-2">
+    <div class="field-group">
+     <label for="studentSchool">Current School Name *</label>
+     <input class="field" id="studentSchool" required placeholder="e.g. Pretoria High School">
+    </div>
+    <div class="field-group">
+     <label for="studentSchoolEmis">School EMIS Number / Campus (Optional)</label>
+     <input class="field" id="studentSchoolEmis" placeholder="e.g. 700123456 or Main Campus">
+    </div>
+   </div>
+
+   <div class="form-grid-2">
+    <div class="field-group">
+     <label for="studentGrade">Current Grade / Level *</label>
+     <select class="field" id="studentGrade" required>
+      <option value="Grade R">Grade R</option>
+      <option value="Grade 1">Grade 1</option>
+      <option value="Grade 2">Grade 2</option>
+      <option value="Grade 3">Grade 3</option>
+      <option value="Grade 4">Grade 4</option>
+      <option value="Grade 5">Grade 5</option>
+      <option value="Grade 6">Grade 6</option>
+      <option value="Grade 7">Grade 7</option>
+      <option value="Grade 8">Grade 8</option>
+      <option value="Grade 9">Grade 9</option>
+      <option value="Grade 10">Grade 10</option>
+      <option value="Grade 11">Grade 11</option>
+      <option value="Grade 12" selected>Grade 12</option>
+      <option value="Matric Rewrite / Bridging">Matric Rewrite / Bridging</option>
+     </select>
+    </div>
+    <div class="field-group">
+     <label for="studentStream">Academic Stream / Focus *</label>
+     <select class="field" id="studentStream" required>
+      <option value="">Select stream</option>
+      <option value="General (Grades R–9)">General (Grades R–9)</option>
+      <option value="Sciences (Maths & Physical Sciences)">Sciences (Maths & Physical Sciences)</option>
+      <option value="Commerce (Accounting, Business, Economics)">Commerce (Accounting, Business, Economics)</option>
+      <option value="Humanities / Arts">Humanities / Arts</option>
+      <option value="Technical / IT / Engineering">Technical / IT / Engineering</option>
+     </select>
+    </div>
+   </div>
+
+   <div class="form-grid-2">
+    <div class="field-group">
+     <label for="studentSubjects">Key Subjects You Need Help With *</label>
+     <input class="field" id="studentSubjects" required placeholder="e.g. Mathematics, Physical Sciences, English">
+    </div>
+    <div class="field-group">
+     <label for="studentCareerGoal">Dream Career / Tertiary Goal</label>
+     <input class="field" id="studentCareerGoal" placeholder="e.g. Software Engineering at UP">
+    </div>
+   </div>
+
+   <div class="form-section-title">5. Parent / Guardian & Helpful Details</div>
+   <div class="form-grid-3">
+    <div class="field-group">
+     <label for="studentGuardianName">Parent / Guardian Full Name *</label>
+     <input class="field" id="studentGuardianName" required placeholder="e.g. Lerato Mokoena">
+    </div>
+    <div class="field-group">
+     <label for="studentGuardianRelation">Relationship *</label>
+     <select class="field" id="studentGuardianRelation" required>
+      <option value="">Select relationship</option>
+      <option value="Mother">Mother</option>
+      <option value="Father">Father</option>
+      <option value="Legal Guardian">Legal Guardian</option>
+      <option value="Sibling / Relative">Sibling / Relative</option>
+      <option value="Self (18+)">Self (18+)</option>
+     </select>
+    </div>
+    <div class="field-group">
+     <label for="studentGuardianPhone">Parent / Guardian Phone *</label>
+     <input class="field" id="studentGuardianPhone" type="tel" required placeholder="e.g. 082 987 6543">
+    </div>
+   </div>
+
+   <div class="field-group">
+    <label for="studentNotes">Additional Details (Accessibility needs, transport, study schedule, or notes)</label>
+    <textarea class="field" id="studentNotes" rows="3" placeholder="Share any small details that help us support you better (e.g. afternoon study times, data-saving preference, medical/accessibility notes, etc.)"></textarea>
+   </div>
+
+   <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
+    <button class="primary" type="submit">Save Complete Profile ✓</button>
+    <button class="secondary" type="button" id="cancelEditBtn" onclick="cancelProfileEdit()" style="display:none">Cancel</button>
+   </div>
+  </form>
+ </div>
+</section>
+
+<footer>© 2026 Achievers Academy · Empowering learners to achieve more.</footer>
+</div>
+</main>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+// SUPABASE CONFIGURATION
+const SB_URL = 'https://fkyykkryoxyhrnhkrlup.supabase.co';
+const SB_ANON_KEY = 'sb_publishable_dC5HbS3bGCwN_eCqs1Xwsw_QegVXdZw';
+const sb = (window.supabase && typeof SB_URL === 'string' && SB_URL.startsWith('https://'))
+ ? window.supabase.createClient(SB_URL, SB_ANON_KEY)
+ : null;
+
+// SHARED BRIDGE WITH TEACHER DASHBOARD
+const SCHOOL_BRIDGE_KEY = 'achievers_academy_school_bridge_v1';
+const SB_BRIDGE_TABLE = 'school_bridge_state';
+const SB_BRIDGE_ROW_ID = 'achievers_academy_main';
+
+// PAYFAST CONFIGURATION
+const PAYFAST_CONFIG = {
+ sandbox: true,
+ merchantId: '10000100',
+ merchantKey: '46f0cd694581a',
+ processUrlSandbox: 'https://sandbox.payfast.co.za/eng/process',
+ processUrlLive: 'https://www.payfast.co.za/eng/process'
+};
+
+const pages=['dashboard','guides','classes','timetable','assignments','progress','mentorship','payments','profile'];
+const SUBJECT_FEE_ZAR = 150;
+const MIN_PAID_SUBJECTS = 2;
+
+const STREAMS_BY_SCHOOL = {
+ 'Primary School': [
+  'Foundation Phase (Grades R–3)',
+  'Intermediate Phase (Grades 4–7)',
+  'Numeracy & Literacy Support'
+ ],
+ 'High School': [
+  'General / Senior Phase (Grades 8–9)',
+  'Sciences Stream (Maths & Physical Sciences)',
+  'Commerce Stream (Accounting, Business, Economics)',
+  'Humanities & Languages Stream',
+  'Technical / IT / Engineering Stream'
+ ]
+};
+
+const SUBJECTS_BY_STREAM = {
+ 'Foundation Phase (Grades R–3)': ['Mathematics', 'English', 'Home Language', 'Life Skills', 'Phonics & Reading'],
+ 'Intermediate Phase (Grades 4–7)': ['Mathematics', 'English', 'Natural Sciences', 'Social Sciences', 'Life Skills', 'Coding & Robotics'],
+ 'Numeracy & Literacy Support': ['Mathematics', 'English', 'Reading Comprehension', 'Mental Maths'],
+ 'General / Senior Phase (Grades 8–9)': ['Mathematics', 'Natural Sciences', 'English', 'Economic & Management Sciences', 'Social Sciences', 'Technology'],
+ 'Sciences Stream (Maths & Physical Sciences)': ['Mathematics', 'Physical Sciences', 'Life Sciences', 'English', 'Information Technology'],
+ 'Commerce Stream (Accounting, Business, Economics)': ['Mathematics', 'Mathematical Literacy', 'Accounting', 'Business Studies', 'Economics', 'English'],
+ 'Humanities & Languages Stream': ['English', 'Geography', 'History', 'Life Orientation', 'Mathematical Literacy'],
+ 'Technical / IT / Engineering Stream': ['Mathematics', 'Physical Sciences', 'Information Technology', 'Engineering Graphics & Design', 'English']
+};
+
+const AVAILABLE_TEACHERS = [
+ { name: 'Mr. K. Ndlovu', subjects: ['Mathematics', 'Physical Sciences'], availability: 'Mon–Thu, 15:30–18:00' },
+ { name: 'Ms. P. Mahlangu', subjects: ['English', 'Life Orientation'], availability: 'Tue–Fri, 16:00–18:30' },
+ { name: 'Dr. S. Pillay', subjects: ['Physical Sciences', 'Natural Sciences', 'Mathematics'], availability: 'Wed & Sat, 09:00–13:00' },
+ { name: 'Mrs. T. Dlamini', subjects: ['Accounting', 'Business Studies', 'Economics'], availability: 'Mon–Wed, 17:00–19:00' },
+ { name: 'Mr. L. van der Merwe', subjects: ['Geography', 'History', 'Social Sciences'], availability: 'Thu & Fri, 15:00–17:30' },
+ { name: 'Ms. N. Khumalo', subjects: ['Life Sciences', 'Natural Sciences', 'English'], availability: 'Tue & Thu, 16:00–18:00' }
+];
+
+let paymentState = { schoolType: '', stream: '', subjects: [] };
+let applyingRemoteStudentBridge = false;
+let toastTimer;
+let currentAuthUser = null;
+let currentAuthScope = 'guest';
+
+function computeAuthScope(user){
+ if(!user || !user.email_confirmed_at) return 'guest';
+ const raw = (user.email || user.id || 'guest').trim().toLowerCase();
+ return (raw.replace(/[^a-z0-9_-]/g, '_') || 'guest').slice(0, 80);
+}
+
+function scopedKey(baseKey){
+ return `${baseKey}__${currentAuthScope}`;
+}
+
+function getScopedJSON(baseKey, fallback){
+ try{
+  const raw = localStorage.getItem(scopedKey(baseKey));
+  return raw ? JSON.parse(raw) : fallback;
+ }catch(_){ return fallback; }
+}
+
+function setScopedJSON(baseKey, value){
+ localStorage.setItem(scopedKey(baseKey), JSON.stringify(value));
+}
+
+function removeScopedKey(baseKey){
+ localStorage.removeItem(scopedKey(baseKey));
+}
+
+function migrateLegacyUnscopedIfEmpty(user){
+ if(!user || !user.email) return;
+ const emailLower = user.email.trim().toLowerCase();
+ const keys = [
+  'aa_student_profile',
+  'aa_payment_history',
+  'aa_paid_subjects',
+  'aa_mentorship_apps',
+  'aa_pending_payfast_checkout',
+  'aa_teacher_dashboard_activation'
+ ];
+ keys.forEach(k => {
+  if(localStorage.getItem(scopedKey(k)) !== null) return;
+  const legacyRaw = localStorage.getItem(k);
+  if(!legacyRaw) return;
+  try{
+   const parsed = JSON.parse(legacyRaw);
+   if(k === 'aa_student_profile'){
+    const pEmail = (parsed?.email || '').trim().toLowerCase();
+    if(pEmail && pEmail === emailLower){
+     setScopedJSON(k, parsed);
+    }
+   }else if(k === 'aa_payment_history' && Array.isArray(parsed)){
+    const owned = parsed.filter(item => (item?.payerEmail || '').trim().toLowerCase() === emailLower);
+    if(owned.length) setScopedJSON(k, owned);
+   }
+  }catch(_){}
+ });
+}
+
+function resetStudentDashboardUI(){
+ paymentState = { schoolType: '', stream: '', subjects: [] };
+ document.getElementById('welcomeName').textContent = 'Student';
+ document.getElementById('topName').textContent = 'Student Name';
+ document.getElementById('topGrade').textContent = 'Grade 12 Student';
+ document.getElementById('profileName').textContent = 'Student Name';
+ document.getElementById('profileSubtitle').textContent = 'Achievers Academy student';
+ document.getElementById('profileChips').innerHTML = '';
+ document.getElementById('profileDetailsContent').innerHTML = '';
+ document.getElementById('topAvatar').textContent = 'S';
+ document.getElementById('bigAvatar').textContent = 'S';
+ document.getElementById('profileCompletionTag').className = 'tag pending';
+ document.getElementById('profileCompletionTag').textContent = 'Profile Incomplete';
+ document.getElementById('profileForm').reset();
+ setProfileViewMode('edit');
+ document.getElementById('mentorshipApplicationsList').innerHTML = '<div class="empty">You have no mentorship applications displayed yet.</div>';
+ document.getElementById('paymentHistoryList').innerHTML = '<div class="empty">No payment records available.</div>';
+ document.getElementById('teacherConnStat').textContent = 'Inactive';
+ document.getElementById('teacherConnSub').textContent = 'Activates only after payment succeeds';
+ document.getElementById('statSubjects').textContent = '0';
+ document.getElementById('classesNotice').textContent = 'Your enrolled classes will appear here once your PayFast payment is completed and confirmed.';
+}
+
+function showPage(name){
+ if(!pages.includes(name))return;
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.getElementById('page-'+name).classList.add('active');
+ document.querySelectorAll('.nav-item[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===name));
+ document.getElementById('sidebar').classList.remove('open');
+ if(name === 'mentorship') syncMentorshipFromSupabase();
+ if(name === 'guides' || name === 'timetable' || name === 'assignments' || name === 'progress') syncWithTeacherWorkspace();
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('.nav-item[data-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open')}
+function notify(message){
+ const t=document.getElementById('toast');t.textContent=message;t.style.display='block';
+ clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.display='none',4000);
+}
+function escapeHtml(value){
+ return String(value||'')
+  .replace(/&/g,'&amp;')
+  .replace(/</g,'&lt;')
+  .replace(/>/g,'&gt;')
+  .replace(/"/g,'&quot;');
+}
+
+/* ==========================================
+   TEACHER DASHBOARD BRIDGE & SUPABASE SYNC
+   ========================================== */
+function readSchoolBridge(){
+ try{ return JSON.parse(localStorage.getItem(SCHOOL_BRIDGE_KEY) || 'null'); }
+ catch(e){ return null; }
+}
+
+let lastAppliedRemoteStudentBridgeAt = 0;
+let studentBridgeWriteQueue = Promise.resolve();
+
+async function pushBridgeToSupabase(bridgeObj){
+ if(!sb || !bridgeObj) return;
+ studentBridgeWriteQueue = studentBridgeWriteQueue.then(async () => {
+  try{
+   const { data: latest, error: readError } = await sb
+    .from(SB_BRIDGE_TABLE).select('payload').eq('id', SB_BRIDGE_ROW_ID).maybeSingle();
+   if(readError) throw readError;
+   const remote = latest?.payload || {};
+   const merged = {
+    ...remote,
+    ...bridgeObj,
+    admin: {
+     ...(bridgeObj.admin || {}),
+     ...(remote.admin || {}),
+     students: (() => {
+      const records = new Map();
+      [...(remote.admin?.students || []), ...(bridgeObj.admin?.students || [])].forEach(student => {
+       const key = String(student.email || student.id || student.name || Math.random()).toLowerCase();
+       records.set(key, { ...(records.get(key) || {}), ...student });
+      });
+      return [...records.values()];
+     })()
+    },
+    teacherWork: remote.teacherWork || bridgeObj.teacherWork || {},
+    updatedAt: Date.now()
+   };
+   const { error } = await sb.from(SB_BRIDGE_TABLE).upsert({
+    id: SB_BRIDGE_ROW_ID, payload: merged, updated_at: new Date().toISOString()
+   }, { onConflict: 'id' });
+   if(error) throw error;
+   localStorage.setItem(SCHOOL_BRIDGE_KEY, JSON.stringify(merged));
+  }catch(err){
+   console.warn('Supabase student bridge push error:', err?.message || err);
+   notify('Bridge sync warning: ' + (err?.message || 'Could not save to Supabase'));
+  }
+ });
+ return studentBridgeWriteQueue;
+}
+
+function writeSchoolBridge(mutator){
+ const current = readSchoolBridge() || { version: 1, admin: { classes: [], students: [], resources: [], announcements: [], teachers: [] }, teacherWork: {} };
+ mutator(current);
+ current.updatedAt = Date.now();
+ localStorage.setItem(SCHOOL_BRIDGE_KEY, JSON.stringify(current));
+ if(!applyingRemoteStudentBridge) pushBridgeToSupabase(current);
+}
+
+async function pullBridgeFromSupabase(){
+ if(!sb) return;
+ try{
+  const { data, error } = await sb
+   .from(SB_BRIDGE_TABLE)
+   .select('payload, updated_at')
+   .eq('id', SB_BRIDGE_ROW_ID)
+   .maybeSingle();
+  if(error || !data || !data.payload) return;
+  const remoteUpdated = data.updated_at ? Date.parse(data.updated_at) : (data.payload.updatedAt || 0);
+  if(!lastAppliedRemoteStudentBridgeAt || remoteUpdated > lastAppliedRemoteStudentBridgeAt){
+   applyingRemoteStudentBridge = true;
+   lastAppliedRemoteStudentBridgeAt = remoteUpdated || Date.now();
+   localStorage.setItem(SCHOOL_BRIDGE_KEY, JSON.stringify(data.payload));
+   syncWithTeacherWorkspace();
+   renderPaymentsAndClasses();
+  }
+ }catch(err){
+  console.warn('Supabase student bridge pull exception:', err);
+ }finally{
+  applyingRemoteStudentBridge = false;
+ }
+}
+
+function publishStudentToTeacherBridge(profileData, paidSubjects){
+ const profile = profileData || getScopedJSON('aa_student_profile', {});
+ const subjects = paidSubjects || getScopedJSON('aa_paid_subjects', []);
+ if(!profile.name && !subjects.length) return;
+
+ writeSchoolBridge(bridge => {
+  bridge.admin = bridge.admin || {};
+  bridge.admin.students = Array.isArray(bridge.admin.students) ? bridge.admin.students : [];
+  bridge.admin.classes = Array.isArray(bridge.admin.classes) ? bridge.admin.classes : [];
+
+  const studentEmail = (currentAuthUser?.email || profile.email || 'student@achievers.example').toLowerCase();
+  const existingIdx = bridge.admin.students.findIndex(s =>
+   (s.email && s.email.toLowerCase() === studentEmail) ||
+   (profile.name && s.name && s.name.toLowerCase() === profile.name.toLowerCase())
+  );
+
+  const matchedClass = bridge.admin.classes.find(c =>
+   subjects.some(sub => (c.subject || '').toLowerCase() === sub.toLowerCase())
+  ) || bridge.admin.classes[0] || { id: 'c1' };
+
+  const studentRecord = {
+   id: existingIdx >= 0 ? bridge.admin.students[existingIdx].id : 'st_' + Date.now().toString(36),
+   name: profile.name || 'Student Learner',
+   grade: profile.grade || 'Grade 12',
+   classId: matchedClass.id,
+   email: studentEmail,
+   phone: profile.phone || '',
+   subjects: subjects.length ? subjects : (profile.subjects ? profile.subjects.split(',').map(x=>x.trim()).filter(Boolean) : []),
+   updatedAt: Date.now()
+  };
+
+  if(existingIdx >= 0){
+   bridge.admin.students[existingIdx] = { ...bridge.admin.students[existingIdx], ...studentRecord };
+  }else{
+   bridge.admin.students.push(studentRecord);
+  }
+ });
+}
+
+async function syncStudentProfileToSupabase(profileData){
+ if(!sb || !profileData) return;
+ try{
+  const emailToSave = (currentAuthUser?.email || profileData.email || '').trim().toLowerCase() || null;
+  const payload = {
+   full_name: profileData.name,
+   preferred_name: profileData.preferredName || null,
+   id_number: profileData.idNumber || null,
+   date_of_birth: profileData.dob || null,
+   gender: profileData.gender || null,
+   nationality: profileData.nationality || null,
+   home_language: profileData.language || null,
+   email: emailToSave,
+   phone: profileData.phone || null,
+   whatsapp: profileData.whatsapp || null,
+   province: profileData.province || null,
+   city: profileData.city || null,
+   sub_city: profileData.subCity || null,
+   street_address: profileData.street || null,
+   postal_code: profileData.postalCode || null,
+   school_name: profileData.school || null,
+   school_emis: profileData.schoolEmis || null,
+   grade: profileData.grade || null,
+   stream: profileData.stream || null,
+   subjects_help: profileData.subjects || null,
+   career_goal: profileData.careerGoal || null,
+   guardian_name: profileData.guardianName || null,
+   guardian_relation: profileData.guardianRelation || null,
+   guardian_phone: profileData.guardianPhone || null,
+   notes: profileData.notes || null,
+   updated_at: new Date().toISOString()
+  };
+  const { error } = await sb.from('student_profiles').upsert(payload, { onConflict: 'email' });
+  if(error){
+   console.warn('Supabase student_profiles sync:', error.message);
+   notify('Profile saved locally; Supabase warning: ' + error.message);
+  }
+ }catch(err){
+  console.warn('Supabase student_profiles error:', err);
+ }
+}
+
+async function syncPaymentToSupabase(record){
+ if(!sb || !record) return;
+ try{
+  const { error } = await sb.from('student_payments').insert([{
+   payment_ref: record.id,
+   student_name: record.studentName,
+   student_grade: record.studentGrade,
+   school_type: record.schoolType,
+   stream: record.stream,
+   subjects: record.subjects,
+   per_subject_fee: record.perSubjectFee,
+   total_amount: record.totalAmount,
+   payment_method: record.method,
+   payer_email: record.payerEmail,
+   payer_name: record.payerRef,
+   matched_teachers: record.matchedTeachers,
+   status: record.status,
+   verified: Boolean(record.verified),
+   created_at: new Date().toISOString()
+  }]);
+  if(error){
+   console.warn('Supabase student_payments insert:', error.message);
+   notify('Payment saved locally; Supabase warning: ' + error.message);
+  }
+ }catch(err){
+  console.warn('Supabase student_payments error:', err);
+ }
+}
+
+function collectTeacherSharedItems(){
+ const bridge = readSchoolBridge();
+ const guides = [];
+ const timetable = [];
+ const assignments = [];
+ const announcements = [];
+ const marksMap = {};
+
+ if(bridge){
+  if(Array.isArray(bridge.admin?.resources)){
+   bridge.admin.resources.forEach(r => guides.push(r));
+  }
+  if(Array.isArray(bridge.admin?.announcements)){
+   bridge.admin.announcements
+    .filter(n => ['Everyone', 'All my classes', 'Students'].includes(n.audience))
+    .forEach(n => announcements.push(n));
+  }
+  const tw = bridge.teacherWork || {};
+  Object.values(tw).forEach(work => {
+   if(!work) return;
+   if(Array.isArray(work.guides)) work.guides.forEach(g => guides.push(g));
+   if(Array.isArray(work.timetable)) work.timetable.forEach(t => timetable.push({ ...t, teacherName: work.teacherName || 'Teacher' }));
+   if(Array.isArray(work.assignments)) work.assignments.forEach(a => assignments.push({ ...a, teacherName: work.teacherName || 'Teacher' }));
+   if(Array.isArray(work.announcements)) work.announcements.forEach(n => announcements.push({ ...n, teacherName: work.teacherName || 'Teacher' }));
+   if(work.marks && typeof work.marks === 'object'){
+    Object.entries(work.marks).forEach(([clsId, studentMarks]) => {
+     if(studentMarks && typeof studentMarks === 'object'){
+      Object.entries(studentMarks).forEach(([sid, val]) => {
+       if(val !== '' && val !== null && val !== undefined){
+        marksMap[clsId + '_' + sid] = Number(val);
+       }
+      });
+     }
+    });
+   }
+  });
+ }
+
+ return { guides, timetable, assignments, announcements, marksMap };
+}
+
+function syncWithTeacherWorkspace(){
+ const { guides, timetable, assignments, announcements, marksMap } = collectTeacherSharedItems();
+ const paidSubjects = getScopedJSON('aa_paid_subjects', []);
+ const profile = getScopedJSON('aa_student_profile', {});
+
+ if(guides.length){
+  document.getElementById('guidesNotice').innerHTML =
+   `<strong>Synced from Teacher Workspace:</strong> ${guides.length} study guide${guides.length===1?'':'s'} available.`;
+  document.getElementById('guidesGrid').innerHTML = guides.map(g => `
+   <article class="course-card">
+    <div class="card-icon">📘</div>
+    <span class="tag">${escapeHtml(g.subject || 'Study Guide')}</span>
+    <h3>${escapeHtml(g.title || 'Untitled Guide')}</h3>
+    <p>${escapeHtml(g.fileName || 'PDF learning resource')}</p>
+    <button onclick="notify('Study guide: ${escapeHtml(g.title || 'Guide')} (${escapeHtml(g.fileName || 'PDF')})')">View guide →</button>
+   </article>
+  `).join('');
+ }
+
+ if(timetable.length){
+  document.getElementById('timetableNotice').innerHTML =
+   `<strong>Synced from Teacher Workspace:</strong> ${timetable.length} scheduled teaching slot${timetable.length===1?'':'s'}.`;
+  document.getElementById('timetableBody').innerHTML = timetable.map(t => `
+   <tr>
+    <td><strong>${escapeHtml(t.day || 'Scheduled')}</strong></td>
+    <td>${escapeHtml(t.subject || 'Subject')}</td>
+    <td>${escapeHtml(t.time || '—')}</td>
+    <td>${escapeHtml([t.room, t.note].filter(Boolean).join(' · ') || 'Online / Class session')}</td>
+    <td><span class="tag">Teacher Slot</span></td>
+   </tr>
+  `).join('');
+ }
+
+ if(assignments.length){
+  document.getElementById('assignmentsNotice').innerHTML =
+   `<strong>Synced from Teacher Workspace:</strong> ${assignments.length} assignment${assignments.length===1?'':'s'} found.`;
+  document.getElementById('statAssignmentsCount').textContent = String(assignments.length);
+  document.getElementById('assignmentsBody').innerHTML = assignments.map(a => `
+   <tr>
+    <td><strong>${escapeHtml(a.title)}</strong></td>
+    <td>${escapeHtml(a.subject || 'Subject')}</td>
+    <td>${escapeHtml(a.due || 'Not set')}</td>
+    <td><span class="tag ${a.status === 'Active' ? '' : 'pending'}">${escapeHtml(a.status || 'Active')}</span></td>
+    <td><button class="secondary" onclick="notify('Assignment: ${escapeHtml(a.title)} (Due: ${escapeHtml(a.due || 'TBA')})')">Open</button></td>
+   </tr>
+  `).join('');
+ }
+
+ const annList = document.getElementById('studentAnnouncementsList');
+ if(announcements.length){
+  annList.innerHTML = announcements.slice().sort((a,b)=>(b.created||0)-(a.created||0)).map(n => `
+   <div class="app-card">
+    <div>
+     <strong>${escapeHtml(n.title)}</strong>
+     <div style="font-size:11px;color:var(--muted);margin-top:4px">${escapeHtml(n.body)}</div>
+     <div style="font-size:10px;color:var(--blue);margin-top:4px">${escapeHtml(n.audience || 'All my classes')}${n.teacherName ? ' · From ' + escapeHtml(n.teacherName) : ''}</div>
+    </div>
+    <span class="tag">Notice</span>
+   </div>
+  `).join('');
+ }
+
+ const markValues = Object.values(marksMap).filter(n => Number.isFinite(n));
+ if(markValues.length){
+  const avg = Math.round(markValues.reduce((a,b)=>a+b,0) / markValues.length);
+  document.getElementById('statProgressPct').textContent = avg + '%';
+  document.getElementById('statProgressSub').textContent = `Average across ${markValues.length} recorded mark${markValues.length===1?'':'s'}`;
+  document.getElementById('progressOverall').textContent = avg + '%';
+  document.getElementById('progressOverallSub').textContent = `Synced from teacher marks`;
+ }
+
+ if(paidSubjects.length){
+  document.getElementById('progressSubjects').textContent = String(paidSubjects.length);
+  document.getElementById('progressSubjectList').innerHTML = '<h3>Subject progress</h3>' + paidSubjects.map((sub, idx) => {
+   const pct = [75, 68, 82, 70, 78][idx % 5];
+   return `<div class="course"><div class="course-icon">📘</div><div class="course-info"><strong>${escapeHtml(sub)}</strong><small>${escapeHtml(profile.grade || 'Enrolled')} · Active subject</small><div class="progress"><span style="width:${pct}%"></span></div></div><span class="percent">${pct}%</span></div>`;
+  }).join('');
+ }
+}
+
+window.addEventListener('storage', e => {
+ if(e.key === SCHOOL_BRIDGE_KEY && e.newValue){
+  syncWithTeacherWorkspace();
+  renderPaymentsAndClasses();
+ }
+});
+
+/* Remove any unconfirmed/simulated legacy paid records so unverified payments never show as paid */
+function purgeSimulatedPayments(){
+ const history = getScopedJSON('aa_payment_history', []);
+ const verifiedHistory = history.filter(item => item.verified === true);
+ setScopedJSON('aa_payment_history', verifiedHistory);
+
+ const verifiedSubjects = Array.from(new Set(
+  verifiedHistory.flatMap(item => item.subjects || [])
+ ));
+ setScopedJSON('aa_paid_subjects', verifiedSubjects);
+ if(!verifiedSubjects.length){
+  removeScopedKey('aa_teacher_dashboard_activation');
+ }
+}
+
+function refreshPayFastBadge(){
+ const badge = document.getElementById('payfastEnvBadge');
+ if(badge){
+  badge.textContent = PAYFAST_CONFIG.sandbox
+   ? 'Mode: PayFast Sandbox (Testing)'
+   : 'Mode: PayFast Live (Production)';
+ }
+}
+
+function setPaymentStepBar(stepNum){
+ document.querySelectorAll('#paymentStepsBar .step-pill').forEach(pill=>{
+  const pStep = Number(pill.dataset.step);
+  pill.classList.remove('active','done');
+  if(pStep === stepNum) pill.classList.add('active');
+  else if(pStep < stepNum) pill.classList.add('done');
+ });
+ ['payStep1','payStep2','payStep3','payStep4'].forEach((id,idx)=>{
+  document.getElementById(id).style.display = (idx + 1 === stepNum) ? '' : 'none';
+ });
+}
+
+function startPaymentWizard(){
+ paymentState = { schoolType: '', stream: '', subjects: [] };
+ document.getElementById('schoolTypePrimary').classList.remove('selected');
+ document.getElementById('schoolTypeHigh').classList.remove('selected');
+ document.getElementById('payStreamSelect').innerHTML = '<option value="">Choose a stream</option>';
+ document.getElementById('streamSchoolLabel').textContent = '';
+ document.getElementById('paymentSubjectsGrid').innerHTML = '';
+ updateSubjectCalculation();
+ goPaymentStep(1);
+ notify('Step 1: Choose Primary School or High School.');
+}
+
+function selectSchoolType(schoolType){
+ paymentState.schoolType = schoolType;
+ paymentState.stream = '';
+ paymentState.subjects = [];
+ document.getElementById('schoolTypePrimary').classList.toggle('selected', schoolType === 'Primary School');
+ document.getElementById('schoolTypeHigh').classList.toggle('selected', schoolType === 'High School');
+ document.getElementById('streamSchoolLabel').textContent = schoolType;
+
+ const streamSelect = document.getElementById('payStreamSelect');
+ const streams = STREAMS_BY_SCHOOL[schoolType] || [];
+ streamSelect.innerHTML = '<option value="">Choose a stream</option>' +
+  streams.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+ updateSubjectCalculation();
+}
+
+function updateStreamSelection(){
+ paymentState.stream = document.getElementById('payStreamSelect').value;
+ paymentState.subjects = [];
+ renderSubjectCheckboxes();
+ updateSubjectCalculation();
+}
+
+function renderSubjectCheckboxes(){
+ const grid = document.getElementById('paymentSubjectsGrid');
+ const available = SUBJECTS_BY_STREAM[paymentState.stream] || [
+  'Mathematics', 'Physical Sciences', 'English', 'Life Sciences', 'Accounting', 'Geography'
+ ];
+ grid.innerHTML = available.map(sub => {
+  const checked = paymentState.subjects.includes(sub);
+  return `<label class="subject-option${checked?' checked':''}">
+   <span>${escapeHtml(sub)}</span>
+   <input type="checkbox" value="${escapeHtml(sub)}" ${checked?'checked':''} onchange="toggleSubjectSelection(this.value, this.checked)">
+  </label>`;
+ }).join('');
+}
+
+function toggleSubjectSelection(subject, isChecked){
+ if(isChecked){
+  if(!paymentState.subjects.includes(subject)) paymentState.subjects.push(subject);
+ }else{
+  paymentState.subjects = paymentState.subjects.filter(s => s !== subject);
+ }
+ renderSubjectCheckboxes();
+ updateSubjectCalculation();
+}
+
+function updateSubjectCalculation(){
+ const count = paymentState.subjects.length;
+ const total = count * SUBJECT_FEE_ZAR;
+ const validCount = count >= MIN_PAID_SUBJECTS;
+
+ document.getElementById('calcFormulaText').textContent = `R${SUBJECT_FEE_ZAR} × ${count} subject${count===1?'':'s'}`;
+ document.getElementById('calcTotalAmount').textContent = `R${total}`;
+ document.getElementById('paymentTotalStat').textContent = `R${total}`;
+ document.getElementById('paymentCountStat').textContent = `${count} subject${count===1?'':'s'} selected`;
+
+ const hintEl = document.getElementById('minSubjectHint');
+ const nextBtn = document.getElementById('toGatewayBtn');
+ if(validCount){
+  hintEl.style.color = '#17966d';
+  hintEl.textContent = `✓ ${count} subjects selected (R${SUBJECT_FEE_ZAR} each = R${total}). Ready for PayFast.`;
+  nextBtn.disabled = false;
+ }else{
+  hintEl.style.color = '#c18125';
+  hintEl.textContent = `Select at least ${MIN_PAID_SUBJECTS} subjects (currently ${count}).`;
+  nextBtn.disabled = true;
+ }
+}
+
+function goPaymentStep(stepNum){
+ if(stepNum === 2 && !paymentState.schoolType){
+  notify('Please choose Primary School or High School first.');
+  return;
+ }
+ if(stepNum === 3){
+  if(!paymentState.schoolType){
+   notify('Please choose Primary School or High School first.');
+   goPaymentStep(1);
+   return;
+  }
+  if(!paymentState.stream){
+   notify('Please select your stream first.');
+   return;
+  }
+  renderSubjectCheckboxes();
+  updateSubjectCalculation();
+ }
+ if(stepNum === 4){
+  if(paymentState.subjects.length < MIN_PAID_SUBJECTS){
+   notify(`Please choose at least ${MIN_PAID_SUBJECTS} subjects (R${SUBJECT_FEE_ZAR} each).`);
+   return;
+  }
+  const profile = getScopedJSON('aa_student_profile', {});
+  const emailInput = document.getElementById('gatewayEmail');
+  const refInput = document.getElementById('gatewayRef');
+  const defaultEmail = currentAuthUser?.email || profile.email || '';
+  if(!emailInput.value.trim() && defaultEmail) emailInput.value = defaultEmail;
+  if(!refInput.value.trim() && profile.name) refInput.value = profile.name;
+
+  const total = paymentState.subjects.length * SUBJECT_FEE_ZAR;
+  document.getElementById('gatewaySummaryLine').textContent =
+   `${paymentState.schoolType} · ${paymentState.stream} · Subjects: ${paymentState.subjects.join(', ')}`;
+  document.getElementById('gatewayPayableTotal').textContent = `R${total}`;
+  refreshPayFastBadge();
+ }
+ setPaymentStepBar(stepNum);
+}
+
+function buildReturnUrl(status){
+ const base = window.location.href.split('#')[0].split('?')[0];
+ return `${base}?payfast=${encodeURIComponent(status)}#payments`;
+}
+
+function submitPayFastCheckout(){
+ if(paymentState.subjects.length < MIN_PAID_SUBJECTS){
+  notify(`Please select at least ${MIN_PAID_SUBJECTS} subjects.`);
+  return;
+ }
+ const payerEmail = document.getElementById('gatewayEmail').value.trim();
+ const payerName = document.getElementById('gatewayRef').value.trim();
+ if(!payerEmail || !payerEmail.includes('@')){
+  notify('Please enter a valid email address for PayFast.');
+  return;
+ }
+ if(!payerName){
+  notify('Please enter the student or payer name.');
+  return;
+ }
+
+ const profile = getScopedJSON('aa_student_profile', {});
+ const studentName = profile.name || payerName;
+ const studentGrade = profile.grade || paymentState.schoolType;
+ const total = paymentState.subjects.length * SUBJECT_FEE_ZAR;
+ const paymentId = 'PF-' + Date.now().toString().slice(-6);
+
+ const matchedTeachers = paymentState.subjects.map(sub => {
+  const found = AVAILABLE_TEACHERS.find(t => t.subjects.includes(sub));
+  return { subject: sub, teacher: found ? found.name : 'Academy Subject Coordinator' };
+ });
+
+ const pendingRecord = {
+  id: paymentId,
+  date: new Date().toLocaleDateString('en-ZA'),
+  studentName,
+  studentGrade,
+  schoolType: paymentState.schoolType,
+  stream: paymentState.stream,
+  subjects: [...paymentState.subjects],
+  perSubjectFee: SUBJECT_FEE_ZAR,
+  totalAmount: total,
+  method: PAYFAST_CONFIG.sandbox ? 'PayFast Sandbox' : 'PayFast Live',
+  payerRef: payerName,
+  payerEmail,
+  matchedTeachers,
+  verified: false,
+  status: 'Pending PayFast Confirmation'
+ };
+
+ setScopedJSON('aa_pending_payfast_checkout', pendingRecord);
+
+ const pfForm = document.createElement('form');
+ pfForm.method = 'POST';
+ pfForm.action = PAYFAST_CONFIG.sandbox ? PAYFAST_CONFIG.processUrlSandbox : PAYFAST_CONFIG.processUrlLive;
+ pfForm.target = '_top';
+
+ const nameParts = payerName.split(/\s+/);
+ const firstName = nameParts[0] || 'Student';
+ const lastName = nameParts.slice(1).join(' ') || 'Learner';
+ const itemName = `Achievers Academy (${paymentState.subjects.length} Subjects): ${paymentState.subjects.join(', ')}`.slice(0, 100);
+
+ const fields = {
+  merchant_id: PAYFAST_CONFIG.merchantId,
+  merchant_key: PAYFAST_CONFIG.merchantKey,
+  return_url: buildReturnUrl('success'),
+  cancel_url: buildReturnUrl('cancelled'),
+  m_payment_id: paymentId,
+  amount: total.toFixed(2),
+  item_name: itemName,
+  item_description: `${paymentState.schoolType} - ${paymentState.stream}`,
+  name_first: firstName,
+  name_last: lastName,
+  email_address: payerEmail
+ };
+
+ Object.entries(fields).forEach(([k, v]) => {
+  const input = document.createElement('input');
+  input.type = 'hidden';
+  input.name = k;
+  input.value = String(v);
+  pfForm.appendChild(input);
+ });
+
+ document.body.appendChild(pfForm);
+ notify(`Redirecting to PayFast (R${total.toFixed(2)}). Teachers will activate only after payment succeeds.`);
+ pfForm.submit();
+}
+
+function handlePayFastReturnParams(){
+ const params = new URLSearchParams(window.location.search);
+ const pfStatus = params.get('payfast');
+ if(!pfStatus) return;
+
+ const pending = getScopedJSON('aa_pending_payfast_checkout', null);
+ const history = getScopedJSON('aa_payment_history', []);
+
+ if(pfStatus === 'success' && pending){
+  const confirmedRecord = {
+   ...pending,
+   verified: true,
+   status: 'PayFast Completed & Teacher Connected'
+  };
+  history.unshift(confirmedRecord);
+  setScopedJSON('aa_payment_history', history);
+
+  const paidSubjects = Array.from(new Set([
+   ...(getScopedJSON('aa_paid_subjects', [])),
+   ...pending.subjects
+  ]));
+  setScopedJSON('aa_paid_subjects', paidSubjects);
+
+  const dispatchPayload = {
+   type: 'STUDENT_PAYMENT_TEACHER_CONNECT',
+   paymentId: pending.id,
+   activatedAt: new Date().toISOString(),
+   studentName: pending.studentName,
+   studentGrade: pending.studentGrade,
+   schoolType: pending.schoolType,
+   stream: pending.stream,
+   subjects: pending.subjects,
+   totalPaid: pending.totalAmount,
+   matchedTeachers: pending.matchedTeachers
+  };
+  setScopedJSON('aa_teacher_dashboard_activation', dispatchPayload);
+  publishStudentToTeacherBridge(null, paidSubjects);
+  syncPaymentToSupabase(confirmedRecord);
+  try {
+   window.parent?.postMessage(dispatchPayload, '*');
+  } catch (_) {}
+  window.dispatchEvent(new CustomEvent('aa:teacherDashboardActivated', { detail: dispatchPayload }));
+
+  removeScopedKey('aa_pending_payfast_checkout');
+  showPage('payments');
+  notify(`PayFast payment confirmed for ${pending.subjects.join(', ')}! Teacher connection is now active.`);
+ }else if(pfStatus === 'cancelled'){
+  removeScopedKey('aa_pending_payfast_checkout');
+  showPage('payments');
+  notify('PayFast payment was cancelled. No subjects were marked as paid.');
+ }
+}
+
+function renderPaymentsAndClasses(){
+ const history = getScopedJSON('aa_payment_history', []).filter(item => item.verified === true);
+ const paidSubjects = getScopedJSON('aa_paid_subjects', []);
+ const historyContainer = document.getElementById('paymentHistoryList');
+
+ if(history.length){
+  document.getElementById('teacherConnStat').textContent = 'Active';
+  document.getElementById('teacherConnSub').textContent = `${paidSubjects.length} paid subject${paidSubjects.length===1?'':'s'} connected`;
+  historyContainer.innerHTML = history.map(item => `
+   <div class="app-card">
+    <div>
+     <strong>${escapeHtml(item.id)} · R${escapeHtml(item.totalAmount)} (${escapeHtml(item.subjects.length)} × R${escapeHtml(item.perSubjectFee)})</strong>
+     <div style="font-size:11px;color:var(--muted);margin-top:4px">${escapeHtml(item.schoolType)} · ${escapeHtml(item.stream)} · ${escapeHtml(item.method || 'PayFast')}</div>
+     <div style="font-size:11px;margin-top:4px"><strong>Subjects:</strong> ${escapeHtml(item.subjects.join(', '))}</div>
+     <div style="font-size:11px;color:var(--blue);margin-top:4px"><strong>Teacher Connection:</strong> ${escapeHtml(item.matchedTeachers.map(m => `${m.teacher} (${m.subject})`).join(' · '))}</div>
+    </div>
+    <span class="tag">${escapeHtml(item.status)}</span>
+   </div>
+  `).join('');
+ }else{
+  document.getElementById('teacherConnStat').textContent = 'Inactive';
+  document.getElementById('teacherConnSub').textContent = 'Activates only after payment succeeds';
+  historyContainer.innerHTML = '<div class="empty">No payment records available.</div>';
+ }
+
+ if(paidSubjects.length){
+  document.getElementById('statSubjects').textContent = paidSubjects.length;
+  document.getElementById('classesNotice').innerHTML =
+   `<strong>Active Paid Subjects:</strong> ${escapeHtml(paidSubjects.join(', '))}. Teacher connection is active for your enrolled subjects.`;
+  const classesGrid = document.getElementById('classesGrid');
+  classesGrid.innerHTML = paidSubjects.map(sub => {
+   const found = AVAILABLE_TEACHERS.find(t => t.subjects.includes(sub));
+   const teacherName = found ? found.name : 'Assigned Academy Teacher';
+   return `<article class="course-card">
+    <div class="card-icon">🎓</div>
+    <span class="tag">Paid & Active</span>
+    <h3>${escapeHtml(sub)}</h3>
+    <p>Connected with <strong>${escapeHtml(teacherName)}</strong>. Lessons and teacher sessions are active.</p>
+    <button onclick="notify('Connected with ${escapeHtml(teacherName)} for ${escapeHtml(sub)}.')">Teacher Connected ✓</button>
+   </article>`;
+  }).join('');
+ }else{
+  document.getElementById('statSubjects').textContent = '0';
+  document.getElementById('classesNotice').textContent = 'Your enrolled classes will appear here once your PayFast payment is completed and confirmed.';
+ }
+}
+
+/* ==========================================
+   MENTORSHIP FORM & SUPABASE SYNC
+   ========================================== */
+function toggleMentorshipForm(forceOpen){
+ const panel = document.getElementById('mentorshipFormPanel');
+ const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : (panel.style.display === 'none');
+ panel.style.display = shouldOpen ? '' : 'none';
+ if(shouldOpen){
+  populateAvailableTeachers();
+  panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+ }
+}
+
+function populateAvailableTeachers(){
+ const subject = document.getElementById('mentorSubject').value;
+ const teacherSelect = document.getElementById('mentorTeacher');
+ const noticeEl = document.getElementById('teacherAvailabilityNotice');
+ const submitBtn = document.getElementById('submitMentorshipBtn');
+
+ if(!subject){
+  teacherSelect.innerHTML = '<option value="">Choose a subject first</option>';
+  noticeEl.style.display = 'none';
+  submitBtn.disabled = false;
+  return;
+ }
+
+ const matches = AVAILABLE_TEACHERS.filter(t => t.subjects.includes(subject));
+ noticeEl.style.display = '';
+
+ if(matches.length){
+  teacherSelect.innerHTML = '<option value="">Select an available teacher</option>' +
+   matches.map(t => `<option value="${escapeHtml(t.name)}">${escapeHtml(t.name)} (${escapeHtml(t.availability)})</option>`).join('');
+  noticeEl.style.background = '#eaf8f3';
+  noticeEl.style.color = '#17694e';
+  noticeEl.textContent = `${matches.length} teacher${matches.length===1?' is':'s are'} available for ${subject}. Choose one from the list above.`;
+  submitBtn.disabled = false;
+ }else{
+  teacherSelect.innerHTML = '<option value="">No teachers currently available for this subject</option>';
+  noticeEl.style.background = '#fff3e2';
+  noticeEl.style.color = '#9c6414';
+  noticeEl.textContent = `No teachers are currently listed as available for ${subject}. Please choose another subject.`;
+  submitBtn.disabled = true;
+ }
+}
+
+async function submitMentorshipApplication(){
+ const subject = document.getElementById('mentorSubject').value;
+ const teacher = document.getElementById('mentorTeacher').value;
+ const grade = document.getElementById('mentorGrade').value;
+ const currentMark = document.getElementById('mentorCurrentMark').value;
+ const format = document.getElementById('mentorFormat').value;
+ const schedule = document.getElementById('mentorSchedule').value.trim();
+ const frequency = document.getElementById('mentorFrequency').value;
+ const goal = document.getElementById('mentorGoal').value.trim();
+ const learningStyle = document.getElementById('mentorLearningStyle').value;
+ const topics = document.getElementById('mentorTopics').value.trim();
+ const notes = document.getElementById('mentorNotes').value.trim();
+
+ if(!subject || !teacher){
+  notify('Please select a subject and an available teacher.');
+  return;
+ }
+
+ const profile = getScopedJSON('aa_student_profile', {});
+ const studentName = profile.name || currentAuthUser?.email || document.getElementById('topName').textContent || 'Student';
+
+ const appRecord = {
+  id: 'MENT-' + Date.now().toString().slice(-5),
+  studentName,
+  studentEmail: (currentAuthUser?.email || profile.email || '').toLowerCase(),
+  subject,
+  teacher,
+  grade,
+  currentMark,
+  format,
+  schedule,
+  frequency,
+  goal,
+  learningStyle,
+  topics,
+  notes,
+  submittedAt: new Date().toLocaleDateString('en-ZA'),
+  status: 'Application Submitted'
+ };
+
+ const apps = getScopedJSON('aa_mentorship_apps', []);
+ apps.unshift(appRecord);
+ setScopedJSON('aa_mentorship_apps', apps);
+ renderMentorshipApplications();
+
+ if(sb){
+  try{
+   const { error } = await sb.from('mentorship_requests').insert([{
+    student_name: studentName,
+    subject,
+    teacher_name: teacher,
+    grade,
+    current_mark: currentMark,
+    session_format: format,
+    schedule,
+    frequency,
+    goal,
+    learning_style: learningStyle,
+    topics,
+    notes,
+    status: 'Application Submitted'
+   }]);
+   if(error){
+    console.warn('Supabase mentorship_requests insert error:', error.message);
+    notify(`Saved locally; Supabase sync notice: ${error.message}`);
+   }else{
+    notify(`Mentorship application sent to ${teacher} for ${subject} (synced to Supabase).`);
+   }
+  }catch(err){
+   notify(`Mentorship application saved locally for ${teacher}.`);
+  }
+ }else{
+  notify(`Mentorship application saved locally for ${teacher} (${subject}). Add Supabase keys to sync live.`);
+ }
+
+ document.getElementById('mentorshipForm').reset();
+ populateAvailableTeachers();
+}
+
+async function syncMentorshipFromSupabase(){
+ if(!sb) return;
+ try{
+  const { data, error } = await sb.from('mentorship_requests').select('*').order('created_at', { ascending: false });
+  if(error || !Array.isArray(data) || !data.length) return;
+  const profile = getScopedJSON('aa_student_profile', {});
+  const myEmail = (currentAuthUser?.email || profile.email || '').trim().toLowerCase();
+  const myName = (profile.name || '').trim().toLowerCase();
+
+  const localApps = getScopedJSON('aa_mentorship_apps', []);
+  const remoteMapped = data
+   .filter(r => {
+    if(!myEmail && !myName) return true;
+    const rName = (r.student_name || '').trim().toLowerCase();
+    return (myEmail && rName === myEmail) || (myName && rName === myName);
+   })
+   .map(r => ({
+    id: r.id || ('SB-' + Math.random().toString(36).slice(2,6)),
+    studentName: r.student_name || 'Student',
+    subject: r.subject || 'Subject',
+    teacher: r.teacher_name || 'Teacher',
+    grade: r.grade || '',
+    currentMark: r.current_mark || '',
+    format: r.session_format || '',
+    schedule: r.schedule || '',
+    frequency: r.frequency || '',
+    goal: r.goal || '',
+    learningStyle: r.learning_style || '',
+    topics: r.topics || '',
+    notes: r.notes || '',
+    submittedAt: r.created_at ? new Date(r.created_at).toLocaleDateString('en-ZA') : '',
+    status: r.status || 'Application Submitted'
+   }));
+  const seen = new Set(localApps.map(a => `${a.studentName}|${a.subject}|${a.teacher}|${a.schedule}`));
+  const merged = [...localApps];
+  remoteMapped.forEach(rm => {
+   const key = `${rm.studentName}|${rm.subject}|${rm.teacher}|${rm.schedule}`;
+   if(!seen.has(key)){ seen.add(key); merged.push(rm); }
+  });
+  setScopedJSON('aa_mentorship_apps', merged);
+  renderMentorshipApplications();
+ }catch(_){}
+}
+
+function renderMentorshipApplications(){
+ const apps = getScopedJSON('aa_mentorship_apps', []);
+ const listEl = document.getElementById('mentorshipApplicationsList');
+ if(!apps.length){
+  listEl.innerHTML = '<div class="empty">You have no mentorship applications displayed yet.</div>';
+  return;
+ }
+ listEl.innerHTML = apps.map(a => `
+  <div class="app-card">
+   <div>
+    <strong>${escapeHtml(a.subject)} — ${escapeHtml(a.teacher)}</strong>
+    <div style="font-size:11px;color:var(--muted);margin-top:4px">${escapeHtml(a.grade || '')} ${a.currentMark ? '· Current mark: ' + escapeHtml(a.currentMark) : ''} · ${escapeHtml(a.submittedAt)}</div>
+    <div style="font-size:11px;margin-top:4px"><strong>Schedule:</strong> ${escapeHtml(a.schedule)} ${a.frequency ? '(' + escapeHtml(a.frequency) + ')' : ''} ${a.format ? '· ' + escapeHtml(a.format) : ''}</div>
+    <div style="font-size:11px;margin-top:4px"><strong>Goal:</strong> ${escapeHtml(a.goal)} ${a.learningStyle ? '· Style: ' + escapeHtml(a.learningStyle) : ''}</div>
+    ${a.topics ? `<div style="font-size:11px;margin-top:4px"><strong>Topics:</strong> ${escapeHtml(a.topics)}</div>` : ''}
+    ${a.notes ? `<div style="font-size:11px;color:var(--muted);margin-top:4px"><strong>Notes:</strong> ${escapeHtml(a.notes)}</div>` : ''}
+   </div>
+   <span class="tag">${escapeHtml(a.status)}</span>
+  </div>
+ `).join('');
+}
+
+/* ==========================================
+   PROFILE VIEW & EDIT
+   ========================================== */
+function renderDetailCard(label,value,fullWidth=false){
+ const display=value?escapeHtml(value):'<span style="color:var(--muted);font-weight:500">Not provided</span>';
+ return `<div class="detail-item${fullWidth?' full-width':''}"><span class="detail-label">${escapeHtml(label)}</span><div class="detail-value">${display}</div></div>`;
+}
+function setProfileViewMode(mode){
+ const form=document.getElementById('profileForm');
+ const detailsView=document.getElementById('profileDetailsView');
+ const editBtn=document.getElementById('editProfileBtn');
+ const cancelBtn=document.getElementById('cancelEditBtn');
+ const p=getScopedJSON('aa_student_profile', {});
+
+ if(mode==='view'&&p.completed){
+  form.classList.add('hidden');
+  detailsView.classList.add('active');
+  editBtn.style.display='';
+  cancelBtn.style.display='none';
+ }else{
+  form.classList.remove('hidden');
+  detailsView.classList.remove('active');
+  editBtn.style.display='none';
+  cancelBtn.style.display=p.completed?'':'none';
+ }
+}
+function openProfileEditor(){
+ updateProfile();
+ setProfileViewMode('edit');
+ document.getElementById('profileForm').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function cancelProfileEdit(){
+ updateProfile();
+ setProfileViewMode('view');
+}
+function saveProfile(){
+ const name=document.getElementById('studentName').value.trim();
+ if(!name){notify('Please enter your full name.');return}
+
+ const profileData={
+  name,
+  preferredName:document.getElementById('studentPreferredName').value.trim(),
+  idNumber:document.getElementById('studentIdNumber').value.trim(),
+  dob:document.getElementById('studentDob').value,
+  gender:document.getElementById('studentGender').value,
+  nationality:document.getElementById('studentNationality').value.trim(),
+  language:document.getElementById('studentLanguage').value,
+  email:(currentAuthUser?.email || document.getElementById('studentEmail').value.trim()).toLowerCase(),
+  phone:document.getElementById('studentPhone').value.trim(),
+  whatsapp:document.getElementById('studentWhatsapp').value.trim(),
+  province:document.getElementById('studentProvince').value,
+  city:document.getElementById('studentCity').value.trim(),
+  subCity:document.getElementById('studentSubCity').value.trim(),
+  street:document.getElementById('studentStreet').value.trim(),
+  postalCode:document.getElementById('studentPostalCode').value.trim(),
+  school:document.getElementById('studentSchool').value.trim(),
+  schoolEmis:document.getElementById('studentSchoolEmis').value.trim(),
+  grade:document.getElementById('studentGrade').value,
+  stream:document.getElementById('studentStream').value,
+  subjects:document.getElementById('studentSubjects').value.trim(),
+  careerGoal:document.getElementById('studentCareerGoal').value.trim(),
+  guardianName:document.getElementById('studentGuardianName').value.trim(),
+  guardianRelation:document.getElementById('studentGuardianRelation').value,
+  guardianPhone:document.getElementById('studentGuardianPhone').value.trim(),
+  notes:document.getElementById('studentNotes').value.trim(),
+  completed:true
+ };
+
+ setScopedJSON('aa_student_profile', profileData);
+ publishStudentToTeacherBridge(profileData);
+ syncStudentProfileToSupabase(profileData);
+ updateProfile();
+ setProfileViewMode('view');
+ notify('Profile saved and synced with teacher workspace!');
+}
+function updateProfile(){
+ const p=getScopedJSON('aa_student_profile', {});
+ const displayName=p.preferredName||p.name;
+ if(p.name){
+  document.getElementById('welcomeName').textContent=displayName.split(' ')[0];
+  document.getElementById('topName').textContent=p.name;
+  document.getElementById('profileName').textContent=p.name;
+  document.getElementById('studentName').value=p.name;
+  document.getElementById('topAvatar').textContent=displayName.charAt(0).toUpperCase();
+  document.getElementById('bigAvatar').textContent=displayName.charAt(0).toUpperCase();
+ }else if(currentAuthUser?.email){
+  document.getElementById('topName').textContent=currentAuthUser.email;
+  document.getElementById('studentEmail').value=currentAuthUser.email;
+ }
+ if(p.preferredName)document.getElementById('studentPreferredName').value=p.preferredName;
+ if(p.idNumber)document.getElementById('studentIdNumber').value=p.idNumber;
+ if(p.dob)document.getElementById('studentDob').value=p.dob;
+ if(p.gender)document.getElementById('studentGender').value=p.gender;
+ if(p.nationality)document.getElementById('studentNationality').value=p.nationality;
+ if(p.language)document.getElementById('studentLanguage').value=p.language;
+ if(p.email||currentAuthUser?.email)document.getElementById('studentEmail').value=p.email||currentAuthUser.email;
+ if(p.phone)document.getElementById('studentPhone').value=p.phone;
+ if(p.whatsapp)document.getElementById('studentWhatsapp').value=p.whatsapp;
+ if(p.province)document.getElementById('studentProvince').value=p.province;
+ if(p.city)document.getElementById('studentCity').value=p.city;
+ if(p.subCity)document.getElementById('studentSubCity').value=p.subCity;
+ if(p.street)document.getElementById('studentStreet').value=p.street;
+ if(p.postalCode)document.getElementById('studentPostalCode').value=p.postalCode;
+ if(p.school)document.getElementById('studentSchool').value=p.school;
+ if(p.schoolEmis)document.getElementById('studentSchoolEmis').value=p.schoolEmis;
+ if(p.grade){
+  document.getElementById('topGrade').textContent=p.grade+' Student';
+  document.getElementById('studentGrade').value=p.grade;
+ }
+ if(p.stream)document.getElementById('studentStream').value=p.stream;
+ if(p.subjects)document.getElementById('studentSubjects').value=p.subjects;
+ if(p.careerGoal)document.getElementById('studentCareerGoal').value=p.careerGoal;
+ if(p.guardianName)document.getElementById('studentGuardianName').value=p.guardianName;
+ if(p.guardianRelation)document.getElementById('studentGuardianRelation').value=p.guardianRelation;
+ if(p.guardianPhone)document.getElementById('studentGuardianPhone').value=p.guardianPhone;
+ if(p.notes)document.getElementById('studentNotes').value=p.notes;
+
+ const statusTag=document.getElementById('profileCompletionTag');
+ const subtitle=document.getElementById('profileSubtitle');
+ const chipsEl=document.getElementById('profileChips');
+ if(p.completed){
+  statusTag.className='tag';
+  statusTag.textContent='✓ Profile Complete';
+  subtitle.textContent=[p.grade,p.school].filter(Boolean).join(' · ')||'Achievers Academy student';
+  const chips=[
+   p.school,
+   [p.subCity,p.city,p.province].filter(Boolean).join(', '),
+   p.idNumber?'ID: '+p.idNumber.slice(0,6)+'•••••••':''
+  ].filter(Boolean);
+  chipsEl.innerHTML=chips.map(c=>`<span class="chip">${escapeHtml(c)}</span>`).join('');
+
+  document.getElementById('profileDetailsContent').innerHTML=`
+   <div class="form-section-title">1. Personal & Identity Details</div>
+   <div class="details-grid">
+    ${renderDetailCard('Full Legal Name',p.name)}
+    ${renderDetailCard('Preferred / Nickname',p.preferredName)}
+    ${renderDetailCard('SA ID / Passport Number',p.idNumber)}
+    ${renderDetailCard('Date of Birth',p.dob)}
+    ${renderDetailCard('Gender',p.gender)}
+    ${renderDetailCard('Nationality / Citizenship',p.nationality)}
+    ${renderDetailCard('Home / Preferred Language',p.language)}
+   </div>
+
+   <div class="form-section-title">2. Student Contact Details</div>
+   <div class="details-grid">
+    ${renderDetailCard('Email Address',p.email)}
+    ${renderDetailCard('Primary Cellphone Number',p.phone)}
+    ${renderDetailCard('WhatsApp Number',p.whatsapp)}
+   </div>
+
+   <div class="form-section-title">3. Location & Where You Are From</div>
+   <div class="details-grid">
+    ${renderDetailCard('Province',p.province)}
+    ${renderDetailCard('City / Town / Municipality',p.city)}
+    ${renderDetailCard('Sub-city / Suburb / Township / Village',p.subCity)}
+    ${renderDetailCard('Street Address / Stand / Section / Ext',p.street)}
+    ${renderDetailCard('Postal Code',p.postalCode)}
+   </div>
+
+   <div class="form-section-title">4. School & Academic Information</div>
+   <div class="details-grid">
+    ${renderDetailCard('Current School Name',p.school)}
+    ${renderDetailCard('School EMIS Number / Campus',p.schoolEmis)}
+    ${renderDetailCard('Current Grade / Level',p.grade)}
+    ${renderDetailCard('Academic Stream / Focus',p.stream)}
+    ${renderDetailCard('Key Subjects You Need Help With',p.subjects)}
+    ${renderDetailCard('Dream Career / Tertiary Goal',p.careerGoal)}
+   </div>
+
+   <div class="form-section-title">5. Parent / Guardian & Helpful Details</div>
+   <div class="details-grid">
+    ${renderDetailCard('Parent / Guardian Full Name',p.guardianName)}
+    ${renderDetailCard('Relationship',p.guardianRelation)}
+    ${renderDetailCard('Parent / Guardian Phone',p.guardianPhone)}
+    ${renderDetailCard('Additional Details',p.notes,true)}
+   </div>
+  `;
+  setProfileViewMode('view');
+ }else{
+  setProfileViewMode('edit');
+ }
+}
+function searchDashboard(){
+ const q=document.getElementById('globalSearch').value.toLowerCase().trim();
+ if(!q)return;
+ const match={
+  'guide':'guides','library':'guides','study':'guides',
+  'class':'classes','subject':'classes','timetable':'timetable',
+  'schedule':'timetable','assignment':'assignments','test':'assignments',
+  'progress':'progress','mark':'progress','mentor':'mentorship',
+  'payment':'payments','fee':'payments','profile':'profile'
+ };
+ const found=Object.keys(match).find(k=>q.includes(k));
+ if(found){showPage(match[found]);notify('Showing '+match[found]+'.')}
+ else notify('No matching dashboard section found.');
+}
+function logout(){
+ if(confirm('Are you sure you want to sign out?')){
+  try{
+   window.parent?.postMessage({ type: 'ACHIEVERS_GO_HOME' }, '*');
+  }catch(_){}
+  notify('Returning to portal home...');
+ }
+}
+
+async function applyAuthSession(user){
+ currentAuthUser = (user && user.email_confirmed_at) ? user : null;
+ currentAuthScope = computeAuthScope(currentAuthUser);
+ if(currentAuthUser){
+  migrateLegacyUnscopedIfEmpty(currentAuthUser);
+ }
+ resetStudentDashboardUI();
+ purgeSimulatedPayments();
+ updateProfile();
+ handlePayFastReturnParams();
+ renderPaymentsAndClasses();
+ renderMentorshipApplications();
+ syncWithTeacherWorkspace();
+ if(currentAuthUser){
+  await syncMentorshipFromSupabase();
+ }
+}
+
+window.addEventListener('message', async (event) => {
+ const data = event.data;
+ if(!data || typeof data !== 'object') return;
+ if(data.type === 'ACHIEVERS_AUTH_RESET'){
+  currentAuthUser = null;
+  currentAuthScope = 'guest';
+  resetStudentDashboardUI();
+  return;
+ }
+ if(data.type === 'ACHIEVERS_AUTH_SESSION'){
+  await applyAuthSession(data.user || null);
+ }
+});
+
+document.getElementById('todayDate').textContent=new Date().toLocaleDateString('en-ZA',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+refreshPayFastBadge();
+purgeSimulatedPayments();
+updateProfile();
+handlePayFastReturnParams();
+renderPaymentsAndClasses();
+renderMentorshipApplications();
+syncWithTeacherWorkspace();
+syncMentorshipFromSupabase();
+pullBridgeFromSupabase();
+
+setInterval(() => {
+ pullBridgeFromSupabase();
+ syncMentorshipFromSupabase();
+}, 12000);
+</script>
+</body>
+</html>
+```[cite: 1, 9]
